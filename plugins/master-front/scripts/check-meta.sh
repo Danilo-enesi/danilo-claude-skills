@@ -28,23 +28,42 @@ while IFS= read -r file; do
     if [ "$LANGS" -ge 2 ] && [ "$n" != 1 ] && [ "$a" != 1 ]; then
       fail alternates "$(rel "$file"):$line $name(): sito multilingua senza \$this->setAlternates(...)"
     fi
+  # Meta::set calls made by a helper of the same class ($this->setPageMeta(...), self::/static::) count for the caller.
+  # shortcut: a helper that sets robots noindex only under a condition counts as always noindex; helpers in traits or
+  # parent classes are not followed (the agent reads those).
   done < <(awk '
-    function flush() {
-      if (name != "" && view) print start, name, t, d, c, n, a
-      name = ""; view = t = d = c = n = a = 0
-    }
     /function[ \t]+[A-Za-z_][A-Za-z0-9_]*[ \t]*\(/ {
-      flush()
       match($0, /function[ \t]+[A-Za-z_][A-Za-z0-9_]*/)
-      name = substr($0, RSTART, RLENGTH); sub(/function[ \t]+/, "", name); start = NR
+      name = substr($0, RSTART, RLENGTH); sub(/function[ \t]+/, "", name)
+      order[++nf] = name; start[name] = NR; calls[name] = ""
+      next
     }
-    /return[ \t]+view\(/                  { view = 1 }
-    /Meta::set\([ \t]*["\x27]title["\x27]/       { t = 1 }
-    /Meta::set\([ \t]*["\x27]description["\x27]/ { d = 1 }
-    /Meta::set\([ \t]*["\x27]canonical["\x27]/   { c = 1 }
-    /Meta::set\([ \t]*["\x27]robots["\x27].*noindex/ { n = 1 }
-    /setAlternates\(/                    { a = 1 }
-    END { flush() }
+    name == "" { next }
+    /return[ \t]+view\(/                             { f[name, "view"] = 1 }
+    /Meta::set\([ \t]*["\x27]title["\x27]/           { f[name, "t"] = 1 }
+    /Meta::set\([ \t]*["\x27]description["\x27]/     { f[name, "d"] = 1 }
+    /Meta::set\([ \t]*["\x27]canonical["\x27]/       { f[name, "c"] = 1 }
+    /Meta::set\([ \t]*["\x27]robots["\x27].*noindex/ { f[name, "n"] = 1 }
+    /setAlternates\(/                                { f[name, "a"] = 1 }
+    {
+      s = $0
+      while (match(s, /(\$this->|self::|static::)[A-Za-z_][A-Za-z0-9_]*[ \t]*\(/)) {
+        c = substr(s, RSTART, RLENGTH); sub(/^(\$this->|self::|static::)/, "", c); sub(/[ \t]*\($/, "", c)
+        calls[name] = calls[name] " " c; s = substr(s, RSTART + RLENGTH)
+      }
+    }
+    END {
+      split("t d c n a", keys, " ")
+      for (pass = 1; pass <= 3; pass++)          # helpers calling helpers, up to 3 levels
+        for (i = 1; i <= nf; i++) {
+          m = order[i]; k = split(calls[m], cs, " ")
+          for (j = 1; j <= k; j++) if (cs[j] in start) for (x = 1; x <= 5; x++) if (f[cs[j], keys[x]]) f[m, keys[x]] = 1
+        }
+      for (i = 1; i <= nf; i++) {
+        m = order[i]
+        if (f[m, "view"]) print start[m], m, f[m, "t"]+0, f[m, "d"]+0, f[m, "c"]+0, f[m, "n"]+0, f[m, "a"]+0
+      }
+    }
   ' "$file")
 done < <(find "$C" -name '*.php')
 

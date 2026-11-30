@@ -25,13 +25,20 @@ Sito multilingua: in più gli alternate hreflang e x-default, con `$this->setAlt
 | `og:image` | sempre se la pagina ha un'immagine sua (cover, prima foto): URL assoluto | logo del website |
 | `og:type` | dettagli: `article` (post), `product` (prodotto) | `website` |
 | `og:title`, `og:description` | solo se devono essere diversi da title/description | title / description |
-| `og:url` | mai: si allinea da solo | URL della richiesta |
+| `og:url` | mai: si allinea da solo. **Eccezione**: URL con un dato segreto nel path (token di reset password, link di conferma) → uguale al canonical, sotto | URL della richiesta |
 | `og:locale`, `og:site_name`, `twitter:*` | mai | dal website |
 
 ## Sì
 - Liste paginate: canonical con la sola pagina (> 1), senza filtri né ordinamenti. La **pagina 1 è sempre la lista base**: canonical senza `page`, e una richiesta con `?page=1` si rimanda alla lista base (vedi sotto).
 - Pagine da non indicizzare (ricerca, area utente, carrello, checkout): `Meta::set('robots', 'noindex, nofollow')`; title e description restano obbligatori, il canonical si può omettere.
 - Testi statici dei meta nel file di traduzione `front::controllers`, non scritti nel controller.
+- **URL con un segreto nel path** (`/reset-password/{token}`, `/conferma/{hash}`): il fallback del core (anche dalla 13.8.1, che toglie solo la query string) metterebbe il token in canonical e `og:url`, cioè nell'HTML che leggono crawler, anteprime social ed estensioni. Imposta **tutti e due** su un URL senza il segreto, anche se la pagina è `noindex`:
+  ```php
+  Meta::set('robots', 'noindex, nofollow');
+  Meta::set('canonical', Front::route('password.request'));
+  Meta::set('og:url', Front::route('password.request')); // il token è nel path: il fallback lo esporrebbe
+  ```
+- Meta comuni a più action (area utente): un helper privato del controller (`$this->setPageMeta($title, $description)`) va bene; `check-meta.sh` segue i `$this->`/`self::`/`static::` della stessa classe, non i trait né le classi padre.
 
 ## Pagina 1 = lista base
 
@@ -104,7 +111,7 @@ L'override corregge solo il fallback: il canonical resta da impostare in ogni ac
 - Niente `<title>`/`<meta>`/`<link rel="canonical">` a mano nelle viste.
 - Niente canonical lasciato al fallback, né costruito con `url()->current()` / `request()->fullUrl()`.
 - Niente troncamenti a mano: `Meta` taglia già a 160 caratteri.
-- Niente `og:url` impostato a mano e diverso dal canonical.
+- Niente `og:url` impostato a mano, salvo l'eccezione del segreto nel path, e mai diverso dal canonical.
 - Una chiave nuova (es. `theme-color`) non si stampa nella vista: si estende la mappa in `private/master/Foundation/Meta.php`.
 
-Verifica: `scripts/check-meta.sh`: ogni metodo con `return view(` ha title, description e canonical (`noindex` esenta dal canonical); il canonical si stampa come `<link>` (bug del core corretto in `private/master/Foundation/Meta.php`).
+Verifica: `scripts/check-meta.sh`: ogni metodo con `return view(` ha title, description e canonical (`noindex` esenta dal canonical; contano anche i `Meta::set` fatti da un helper della stessa classe); il canonical si stampa come `<link>` (bug del core corretto in `private/master/Foundation/Meta.php`).

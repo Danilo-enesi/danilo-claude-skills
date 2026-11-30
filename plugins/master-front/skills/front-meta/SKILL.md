@@ -21,9 +21,9 @@ Percorsi relativi alla radice del plugin (`../../` da questa skill).
 2. og:tags:
    - `Meta::set('og:image', $coverUrl)` se la pagina ha un'immagine sua (altrimenti il logo del website);
    - `Meta::set('og:type', 'article' | 'product')` nei dettagli;
-   - `og:title`/`og:description` solo se diversi da title/description; `og:url`, `og:locale`, `twitter:*` mai.
+   - `og:title`/`og:description` solo se diversi da title/description; `og:url`, `og:locale`, `twitter:*` mai. Eccezione: URL con un segreto nel path (token di reset password) → canonical **e** `og:url` su un URL senza il segreto, anche con `noindex` (`rules/meta.md`).
 3. Liste paginate: canonical con la sola `page` (> 1), senza filtri; la pagina 1 è la lista base (`?page=1` → redirect 301 alla lista base, codice in `rules/meta.md`).
-4. Ricerca, area utente, carrello: `Meta::set('robots', 'noindex, nofollow')` (title e description restano, canonical facoltativo).
+4. Ricerca, area utente, carrello: `Meta::set('robots', 'noindex, nofollow')` (title e description restano, canonical facoltativo salvo segreto nel path). Meta comuni a più action: un helper privato (`$this->setPageMeta(...)`) va bene, lo script lo segue.
 5. Sito con 2+ lingue front: alternate hreflang e x-default con `$this->setAlternates(...)` (skill `front-alternates`).
 6. Verifica: `bash scripts/check-meta.sh <root>`.
 7. Se segnala il **bug del core** (canonical stampato come `<meta>`): correggilo in `private/master/Foundation/Meta.php` con l'override di `render_property` (`rules/meta.md`), stessa firma del core installato, mai in `vendor/`.
