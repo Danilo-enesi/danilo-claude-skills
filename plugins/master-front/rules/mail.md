@@ -1,53 +1,44 @@
-# Regola: email, il design vive in un posto solo
+# Regola: le email vivono nell'admin, non nel front
 
-Le email partono sempre da `private/front/Main/Views/mail/base.blade.php`, ma il **design vero** può vivere in due posti. Prima di toccare una mail capisci quale dei due usa il progetto e lavora **solo lì**.
+Nel Master le email non sono viste del front. Il design comune e il contenuto di ogni mail stanno nei moduli dell'admin (`private/master/`); il front si limita a **spedirle** (un controller chiama un Mailable o una Notification). Lo scaffolding del front del core non ha una cartella `mail/`.
 
-## Come riconoscerlo
+## Dove sta cosa
 
-Apri `Views/mail/base.blade.php`:
+| Cosa | Dove |
+|---|---|
+| design comune: `<head>` con gli stili, header, footer, logo | `private/master/Foundation/Modules/Base/Views/mail/` (`base.blade.php`, `partials/header.blade.php`, `partials/footer.blade.php`): la copia del progetto, che il core registra come namespace `BaseModulePreset` (`MasterServiceProvider`: `base_path('master/Foundation/Modules/Base/Views')`) → `BaseModulePreset::mail.base` |
+| contenuto di una mail | `Views/mail/` del modulo che la spedisce: `private/master/Modules/<Modulo>/Views/mail/<nome>.blade.php` (es. `Users/Views/mail/otp.blade.php`, `NotificationTemplates/Views/mail/layout.blade.php` + `blocks/`) |
+| immagini e loghi delle mail | `assets/mail/` |
+| invio dal sito | controller del front → `Mail::to(...)->send(new ...)` o `$user->notify(...)` |
 
-| Cosa contiene | Il design vive | Esempio |
-|---|---|---|
-| `@extends('BaseModulePreset::mail.base')` + `@section('content')` | nell'**admin**: `private/master/Foundation/Modules/Base/Views/mail/` (`base.blade.php`, `partials/header`, `partials/footer`), namespace `BaseModulePreset` | cia-web |
-| l'HTML completo della mail (`<!DOCTYPE`, `<style>`, tabelle) | nel **front**: `Views/mail/` (`base`, `partials/`, `blocks/`) | motoupgrade |
-
-Se `Views/mail/base.blade.php` non c'è: progetto nuovo, il default è l'admin (crea il `base` che estende `BaseModulePreset::mail.base`). Il design nel front si fa solo se il progetto lo chiede.
-
-## Design nell'admin
+## Una mail nuova
 
 ```blade
+{{-- private/master/Modules/<Modulo>/Views/mail/<nome>.blade.php --}}
 @extends('BaseModulePreset::mail.base')
 
+@section('title', $subject) {{-- solo se il base ha @yield('title') --}}
+
 @section('content')
-    {!! $content !!}
+    <h1>...</h1>
+    ...
 @endsection
 ```
 
-- Header, footer, colori, logo: in `private/master/Foundation/Modules/Base/Views/mail/` (copia del progetto: mai in `vendor/`).
-- Il `base` del front resta così: riempie solo `content`.
-
-## Design nel front
-
-```
-Views/mail/
-├── base.blade.php        HTML completo: <head> con gli <style>, header, contenuto, footer
-├── partials/             header.blade.php, footer.blade.php
-└── blocks/               un file per tipo di blocco: title, text, button, list, code, two-columns...
-```
-
-- Il `base` scorre `$blocks` e include `mail.blocks.<tipo>` per ogni `$block['type']`. Blocco nuovo = file nuovo in `blocks/` + il suo `@include` nel `base` + le sue classi negli `<style>` del `base`.
-- Ogni blocco è una riga `<tr><td class="...-block">` della tabella da 600px del `base`.
+- Header, footer, colori, logo si cambiano **una volta** nel `base` del progetto e valgono per tutte le mail. Una mail non ridefinisce header o footer.
+- Blocchi di contenuto ripetuti (titolo, testo, bottone): un file per tipo nella cartella `mail/blocks/` del modulo, inclusi dalla mail, con le classi negli stili del `base`.
+- Ogni blocco è una riga `<tr><td>` della tabella da 600px del `base`.
 
 ## Sì
-- CSS inline e `<style>` nel `<head>` della mail: i client email ignorano i file `.css` (eccezione di `no-inline.md`).
+- CSS inline e `<style>` nel `<head>` del `base`: i client email ignorano i file `.css` (eccezione di `no-inline.md`).
 - Layout a tabelle, larghezza 600px, regole mobile in `@media only screen and (max-width: 480px)`.
 
 ## Accessibilità della mail
 
-Vale nel posto dove vive il design (admin o front). Molti lettori di email leggono la mail ad alta voce, e molti client bloccano le immagini: la mail deve reggersi sul testo.
+Vale per il `base` e per ogni mail dei moduli. Molti lettori di email leggono la mail ad alta voce, e molti client bloccano le immagini: la mail deve reggersi sul testo.
 
 - **`<html lang="{{ app()->getLocale() }}">`**, non `Websites::currentLanguage()` come nel layout del sito: una mail spedita da una coda o da un comando non ha la richiesta da cui `Websites::current()` ricava il website, e il `lang` uscirebbe vuoto; il locale del Mailable (`->locale($user->lang)`) invece vale anche lì. Il `base` delle mail del core ha `lang="it"` fisso: nella copia del progetto (`private/master/Foundation/Modules/Base/Views/mail/base.blade.php`) va sostituito. Per le lingue RTL anche `dir="rtl"` (con le proprietà fisiche girate a mano: nei client email il CSS logico non funziona, `lang-rtl.md`). `<title>` con l'oggetto della mail.
-- **Tabelle di impaginazione con `role="presentation"`** (`<table role="presentation" cellpadding="0" cellspacing="0" border="0">`): senza, il lettore di schermo annuncia righe e colonne di ogni tabella. Solo una tabella con dati veri (riepilogo d'ordine) resta senza `role` e ha le sue `<th scope="col">`.
+- **Tabelle di impaginazione con `role="presentation"`** (`<table role="presentation" cellpadding="0" cellspacing="0" border="0">`): senza, il lettore di schermo annuncia righe e colonne di ogni tabella. Solo una tabella con dati veri (riepilogo d'ordine) resta senza `role` e ha `<caption>` e le sue `<th scope="col">` (`html-markup.md`, Tabelle di dati).
 - **`alt` su ogni immagine**: logo = nome del marchio, immagine che porta informazione = il testo che contiene, decorativa = `alt=""`. Mai un'informazione (codice sconto, data, istruzioni) solo dentro un'immagine.
 - **Titoli veri** (`<h1>` per il titolo della mail, poi `<h2>`), non `<td>` con il testo grande.
 - **Bottoni come link** con testo che dice dove portano («Conferma l'indirizzo email», non «Clicca qui»), area cliccabile almeno 44px di altezza, contrasto AA fra testo e sfondo del bottone (`design-md.md`).
@@ -56,8 +47,9 @@ Vale nel posto dove vive il design (admin o front). Molti lettori di email leggo
 - Link con l'URL completo nel testo solo per i link di emergenza («Se il bottone non funziona, copia questo indirizzo: ...»).
 
 ## No
-- Niente design in due posti: se la mail usa `BaseModulePreset`, non aggiungere header/footer o stili nel front, e viceversa.
-- Niente modifiche a `vendor/enesisrl/laravel-master-core/.../mail/`: si perdono all'aggiornamento.
+- Niente template email in `private/front/Main/Views/mail/`: le mail vivono nei moduli dell'admin. Un progetto che le ha lì le sposta nel modulo che le spedisce.
+- Niente header, footer o stili ripetuti nella singola mail: stanno nel `base`.
+- Niente modifiche a `vendor/enesisrl/laravel-master-core/.../mail/`: si perdono all'aggiornamento. Si modifica la copia in `private/master/Foundation/Modules/Base/Views/mail/`.
 - Niente asset dell'utente fuori da `assets/mail/` (immagini, loghi delle email).
 
-Verifica: l'agente apre la mail (anteprima del Mailable o Mailpit) e controlla: immagini spente, si capisce tutto; tabelle di layout con `role="presentation"`; `alt` su ogni `<img>`; un `<h1>`; bottoni con testo chiaro. `scripts/check-views.sh` controlla solo che `Views/mail/` esista.
+Verifica: l'agente apre la mail (anteprima del Mailable o Mailpit) e controlla: immagini spente, si capisce tutto; tabelle di layout con `role="presentation"`; `alt` su ogni `<img>`; un `<h1>`; bottoni con testo chiaro. `scripts/check-views.sh` segnala (WARN) i template email rimasti in `Views/mail/` del front.

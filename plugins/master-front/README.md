@@ -46,7 +46,7 @@ plugins/master-front/
 | `front-cdn` | prima di installare una libreria: `scripts/cdn.sh <nome>` dà URL, versioni e blocco preventivo EPP su cdn.ene.si (lista in `data/cdn-plugins.md`, mai letta intera) |
 | `front-error-pages` | `pages/errors.blade.php` (tutti i codici, solo `$exception`) e `pages/maintenance.blade.php` (senza dati, solo traduzioni): obbligatorie |
 | `front-html` | semantica e accessibilità del markup: tag semantici, un h1, form (tipi, label, tabindex), alt, rel noopener noreferrer |
-| `front-mail` | email: trova se il design vive nell'admin o nel front e lavora solo lì |
+| `front-mail` | email: design comune in `BaseModulePreset::mail.base`, contenuto nei moduli dell'admin; il front le spedisce |
 
 ## Controlli
 
@@ -59,7 +59,7 @@ Senza argomento usano la root git della cartella corrente. Exit code 1 se c'è a
 
 ## Convenzioni
 
-- `Views/layouts/` solo layout; `Views/partials/base/` head e scripts; `components/<concetto>/`; `pages/<entità>/`; `mail/` per template e blocchi delle email.
+- `Views/layouts/` solo layout; `Views/partials/base/` head e scripts; `components/<concetto>/`; `pages/<entità>/`; niente `mail/`: le email vivono nei moduli dell'admin (`rules/mail.md`).
 - Accessibilità (skill `front-html`): modali e offcanvas, anche scritti a mano, con Esc e focus che torna al bottone; `prefers-reduced-motion`; slider con pausa; Beers con dialog, notifiche ed errori accessibili (`rules/beers-a11y.md`, patch funzione per funzione nei progetti); contrasto AA con `scripts/contrast.py` (`rules/design-md.md`); email accessibili (`rules/mail.md`).
 - Ciò che si usa due volte è un componente (`rules/components-reuse.md`): stesso scheletro con dati diversi è lo stesso componente, i dati sono props.
 - I dati per i componenti (breadcrumb, titolo...) li prepara e valida il controller, la vista riceve una variabile (`rules/blade-logic.md`).

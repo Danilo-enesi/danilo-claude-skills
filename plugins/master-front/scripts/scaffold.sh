@@ -2,7 +2,7 @@
 # Writes the front scaffolding from templates/, overwriting what differs. Files outside the templates are never touched.
 #   --dry-run          only print what would happen (NEW / OVER / SAME / SKIP / DEL / TODO), write nothing
 #   --backup           copy every file or folder it replaces or deletes into <root>/.scaffold-backup/<timestamp>/
-#   --only <groups>    comma-separated groups: views/layouts, views/partials, views/components, views/pages, views/mail,
+#   --only <groups>    comma-separated groups: views/layouts, views/partials, views/components, views/pages,
 #                      assets/main/css, assets/main/js, assets/mail, assets/main/lib, assets/main/icons, assets/main/images,
 #                      assets/main/videos, assets/main/documents; 'views' = every views/* group.
 #                      Default: every views/* group + assets/main/css, assets/main/js, assets/mail
@@ -10,7 +10,7 @@
 # the project already has it), the component classes (private/front/Main/Components/) and DESIGN.md in the project
 # root (only when missing, then referenced from the project's CLAUDE.md if it has one).
 # Usage: scaffold.sh [--dry-run] [--backup] [--only g1,g2] [project-root]
-VIEW_GROUPS="views/layouts,views/partials,views/components,views/pages,views/mail"
+VIEW_GROUPS="views/layouts,views/partials,views/components,views/pages"
 DRY= BACKUP_ON= ONLY="$VIEW_GROUPS,assets/main/css,assets/main/js,assets/mail"
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -29,7 +29,7 @@ if [ ! -d "$ROOT/private/front/Main" ]; then
 fi
 ONLY=",$ONLY,"; ONLY="${ONLY//,views,/,$VIEW_GROUPS,}"
 for g in ${ONLY//,/ }; do
-  case "$g" in views/layouts | views/partials | views/components | views/pages | views/mail | assets/main/css | assets/main/js | assets/mail     | assets/main/lib | assets/main/icons | assets/main/images | assets/main/videos | assets/main/documents) ;;
+  case "$g" in views/layouts | views/partials | views/components | views/pages | assets/main/css | assets/main/js | assets/mail     | assets/main/lib | assets/main/icons | assets/main/images | assets/main/videos | assets/main/documents) ;;
     *) echo "STOP: gruppo sconosciuto '$g'"; exit 1 ;;
   esac
 done
@@ -68,7 +68,6 @@ for sub in layouts partials components pages; do
   want "views/$sub" && copy_tree "$T/views/$sub" "$VIEWS/$sub"
 done
 want views/components && folder "$VIEWS/components"
-want views/mail && folder "$VIEWS/mail"
 # The old base/ held the layout: it goes away with the new layouts/
 if want views/layouts; then
   if [ -d "$VIEWS/base" ]; then

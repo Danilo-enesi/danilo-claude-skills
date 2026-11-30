@@ -16,7 +16,7 @@ Percorsi relativi alla radice del plugin (`../../` da questa skill).
    - pezzo globale (header, footer, modale, form) → `partials/`
    - pezzo riusabile (bottone, card, titolo) → `components/<concetto>/` (generici nella radice di `components/`)
    - in `layouts/` **solo layout**.
-   - email (template, blocchi, layout della mail) → skill `front-mail`.
+   - email (template, blocchi, layout della mail) → non stanno nel front: skill `front-mail`.
    - lo stesso pezzo serve in due viste → un solo componente in `components/`, richiamato con `<x-...>`; prima cerca se esiste già (`rules/components-reuse.md`).
    - **prima di scrivere un blocco** cerca la sua classe radice nelle altre viste (`grep -rn 'class="[^"]*<classe>' Views/`): stesso scheletro (tag e classi) con immagini, link o testi diversi è lo **stesso componente**, le differenze diventano props (`rules/components-reuse.md`). Questo controllo lo fai **tu, leggendo le viste, sempre**: lo script trova solo le copie esatte, e se vale la pena farne un componente lo decidi tu con i criteri della regola.
    - componente con molta logica → class based component (classe in `private/front/Main/Components/`), registrato con `Blade::component(...)` nel `FrontServiceProvider`, o nell'`AppServiceProvider` se il primo non c'è.
