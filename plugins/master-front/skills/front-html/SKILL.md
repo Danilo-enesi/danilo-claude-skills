@@ -89,7 +89,7 @@ Percorsi relativi alla radice del plugin (`../../` da questa skill). Regola: `ru
 
 ## 9. Verifica
 
-- `bash scripts/check-views.sh <root>`: `<img>` senza `alt`, link esterni senza `rel`, input testuali per email/telefono/URL/data, `<a href="#">`, più di un `<h1>` o nessun `<main>` nel layout.
+- `bash scripts/check-views.sh <root>`: `<img>` senza `alt`, `alt` vuoto (WARN: decorativa davvero?), link esterni senza `rel`, input testuali per email/telefono/URL/data, `<a href="#">`, più di un `<h1>` o nessun `<main>` nel layout.
 - `bash scripts/check-assets.sh <root>`: animazioni senza `prefers-reduced-motion`, Beers senza le modifiche a11y.
 - L'agente: primo Tab sulla pagina → compare lo skip link e porta al contenuto; pagina a 320px senza scroll orizzontale e con controlli facili da toccare; tutto il percorso con il solo **Tab** (ordine sensato, focus sempre visibile); ogni modale, offcanvas e menu aperto con Invio, chiuso con Esc, focus che torna al bottone; slider fermabile; poi Lighthouse → Accessibility.
 

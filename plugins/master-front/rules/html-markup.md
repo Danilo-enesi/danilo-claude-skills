@@ -31,7 +31,7 @@
 
 ## Immagini: sempre `alt`
 
-- Ogni `<img>` ha `alt`: descrittivo se l'immagine porta informazione (tradotto: `:alt="__('front::...')"` o il titolo del record), `alt=""` se è decorativa.
+- Ogni `<img>` ha `alt`: descrittivo se l'immagine porta informazione (tradotto: `:alt="__('front::...')"` o il titolo del record), `alt=""` se è decorativa. Un `alt` dinamico (`:alt="$post->title"`) può uscire vuoto: nel controller dagli un fallback tradotto.
 - Con `<x-picture-webp>` si passa `alt` / `:alt`.
 - Loghi: `alt` = nome del marchio. Immagini dentro un link senza testo: `alt` = dove porta il link.
 
@@ -188,4 +188,4 @@ Chi ha attivato "riduci movimento" nel sistema (vertigini, disturbi vestibolari,
 - Niente scroll orizzontale della pagina a 320px (tabelle e mappe scorrono nel loro contenitore).
 - Niente animazioni, parallax o autoplay senza `prefers-reduced-motion`; niente slider automatico senza bottone di pausa.
 
-Verifica: `scripts/check-views.sh` (`<img>` senza `alt`, link esterni senza `noopener noreferrer`, layout senza `<main>`, `<table>` senza nome o con `<th>` senza `scope`: FAIL; input testuali che dal nome sembrano email/telefono/URL/data, campi di form senza `tabindex`, `<a href="#">`/`javascript:`, più di un `<h1>`: WARN); `scripts/check-assets.sh` (animazioni senza `prefers-reduced-motion`, Beers senza le modifiche a11y: WARN). Tastiera su modali, offcanvas e slider: l'agente li prova con il solo Tab, Invio ed Esc. Target e reflow: l'agente apre le pagine a 320px (DevTools, modalità responsive) e controlla che non ci sia scroll orizzontale e che i controlli si tocchino senza sbagliare.
+Verifica: `scripts/check-views.sh` (`<img>` senza `alt`, link esterni senza `noopener noreferrer`, layout senza `<main>`, `<table>` senza nome o con `<th>` senza `scope`: FAIL; input testuali che dal nome sembrano email/telefono/URL/data, campi di form senza `tabindex`, `<a href="#">`/`javascript:`, più di un `<h1>`, `alt` vuoto su `<img>` o `<x-picture-webp>` (anche `<x-picture-webp>` senza `alt`, che vale `alt=""`): WARN, l'agente controlla che l'immagine sia davvero decorativa); `scripts/check-assets.sh` (animazioni senza `prefers-reduced-motion`, Beers senza le modifiche a11y: WARN). Tastiera su modali, offcanvas e slider: l'agente li prova con il solo Tab, Invio ed Esc. Target e reflow: l'agente apre le pagine a 320px (DevTools, modalità responsive) e controlla che non ci sia scroll orizzontale e che i controlli si tocchino senza sbagliare.

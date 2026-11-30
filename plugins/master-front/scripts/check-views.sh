@@ -8,9 +8,14 @@ if [ ! -d "$VIEWS" ]; then
   done_checks check-views; exit $?
 fi
 
-for dir in layouts partials components pages mail; do
+for dir in layouts partials components pages; do
   if [ -d "$VIEWS/$dir" ]; then ok views-structure "Views/$dir"; else fail views-structure "manca Views/$dir/"; fi
 done
+
+# Emails live in the admin modules (rules/mail.md), not in the front
+if [ -n "$(find "$VIEWS/mail" -name '*.blade.php' 2>/dev/null | head -1)" ]; then
+  warn mail "Views/mail/ ha template email: le mail vivono in private/master/Modules/<Modulo>/Views/mail/ e il design in BaseModulePreset::mail.base"
+fi
 
 need_file views-structure "$VIEWS/layouts/main.blade.php" && ok views-structure "layouts/main.blade.php"
 need_file views-structure "$VIEWS/partials/base/head.blade.php" && ok views-structure "partials/base/head.blade.php"
@@ -46,7 +51,7 @@ if [ -d "$VIEWS/base" ]; then
 fi
 
 # No inline CSS/JS. partials/base/ is the only place allowed to hold <script> (window.front, gtag, callbacks);
-# mail/ is skipped because email clients only read inline CSS.
+# mail/ is skipped because email clients only read inline CSS (old projects, flagged above).
 while IFS= read -r file; do
   case "$file" in "$VIEWS/partials/base/"* | "$VIEWS/mail/"*) continue ;; esac
   if grep -qiE '<style[ >]' "$file"; then fail no-inline "$(rel "$file"): blocco <style> inline"; fi
@@ -115,6 +120,7 @@ while IFS= read -r file; do
   while read -r line kind; do
     case "$kind" in
       img) fail html-markup "$(rel "$file"):$line <img> senza alt (alt=\"\" se decorativa)" ;;
+      altempty:*) warn html-markup "$(rel "$file"):$line <${kind#altempty:}> con alt vuoto: va bene solo se l'immagine è decorativa, altrimenti testo descrittivo tradotto" ;;
       rel) fail html-markup "$(rel "$file"):$line link esterno senza rel=\"noopener noreferrer\"" ;;
       input:*) warn html-markup "$(rel "$file"):$line input type=\"text\" per un campo ${kind#input:}: usa il tipo giusto" ;;
       href) warn html-markup "$(rel "$file"):$line <a href=\"#\"> o javascript: per un'azione: usa <button type=\"button\">" ;;
@@ -130,7 +136,12 @@ while IFS= read -r file; do
   done < <(perl -0ne '
     s/\{\{--.*?--\}\}/" " x length($&)/gse;            # blank comments, keep offsets
     sub at { my $p = shift; 1 + (substr($_, 0, $p) =~ tr/\n//) }
-    while (/<img\b(?:[^>"]|"[^"]*")*>/gis) { my ($t, $p) = ($&, $-[0]); print at($p), " img\n" unless $t =~ /\salt\s*=|\s:alt\s*=/i }
+    while (/<(img|x-picture-webp)\b(?:[^>"]|"[^"]*")*>/gis) {
+      my ($t, $p, $tag) = ($&, $-[0], lc $1);
+      # empty alt: "", " ", :alt="''" / :alt="null"; <x-picture-webp> without alt falls back to alt=""
+      if ($t =~ /\salt\s*=\s*"\s*"|\s:alt\s*=\s*"\s*(?:\x27\x27|""|null)?\s*"/i) { print at($p), " altempty:$tag\n" }
+      elsif ($t !~ /\salt\s*=|\s:alt\s*=/i) { print at($p), $tag eq "img" ? " img\n" : " altempty:$tag\n" }
+    }
     while (/<a\b(?:[^>"]|"[^"]*")*>/gis) {
       my ($t, $p) = ($&, $-[0]);
       next unless $t =~ /\shref\s*=\s*"(?:https?:)?\/\//i;
