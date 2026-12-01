@@ -43,7 +43,7 @@ Most of the current skills are domain knowledge for the **Master Laravel Enesi**
 
 ## master-front and the Orca bot Front Master
 
-The Orca bot **Front Master** (`~/.orca/bots/front-master/`) reviews, answers and analyses the front with the master-front rules. Its `SOUL.md` in Orca only points to `plugins/master-front/bots/front-master/SOUL.md`, which holds its real instructions. Every commit that adds, renames or removes a master-front skill, rule or script, or changes what one covers, updates that file in the same commit. Check that everything it cites still exists:
+The Orca bot **Front Master** (`~/.orca/bots/front-master/`) reviews, answers and analyses the front with the master-front rules and, when the owner asks, edits the plugin itself and commits to master like any session (so `git pull` before editing master-front). Its `SOUL.md` in Orca only points to `plugins/master-front/bots/front-master/SOUL.md`, which holds its real instructions. Every commit that adds, renames or removes a master-front skill, rule or script, or changes what one covers, updates that file in the same commit. Check that everything it cites still exists:
 
 ```bash
 cd plugins/master-front && grep -oE "rules/[a-z0-9-]+\.md|scripts/[a-z0-9._-]+\.(sh|py)|data/[a-z-]+\.md" bots/front-master/SOUL.md | sort -u | while read f; do [ -e "$f" ] || echo "MISSING $f"; done
