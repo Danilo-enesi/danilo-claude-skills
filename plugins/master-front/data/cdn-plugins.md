@@ -147,6 +147,7 @@ Blocco preventivo = `SI` se lo script va bloccato con EPP finché l'utente non a
 | slider-revolution-slider | `4.6.4` | NO |
 | socialsharejs | `1.4` | NO |
 | sortable | `1.10.2` | NO |
+| splide | `4.1.4` | NO |
 | summernote | `0.8.16` | NO |
 | swiper | `4.4.2` | NO |
 | tempusdominus | `5.1.2` | NO |
