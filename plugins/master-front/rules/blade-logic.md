@@ -51,4 +51,61 @@ Se più action costruiscono lo stesso breadcrumb, un metodo privato del controll
 
 Prova: se per capire la Blade devi leggere PHP per più di una riga, quella riga va nel controller.
 
-Verifica: `scripts/check-views.sh` trova query, pipeline di collezioni e array letterali nelle props; il resto (logica nascosta in una riga lunga, dati non validati) lo verifica l'agente rileggendo vista e controller.
+## Componenti con logica: la classe prepara, la Blade disegna
+
+Un componente che deve **scartare dati vuoti, trasformare un valore in un'icona o in una classe, o preparare etichette tradotte** è un class based component (`components-reuse.md`): la classe costruisce una lista già pronta da stampare, la Blade fa un `@foreach` con output semplice.
+
+```blade
+{{-- No: la mappa rete → icona è nella vista, dentro @class --}}
+<a href="{{ $url }}" aria-label="{{ __('front::layout.social_'.$network) }}">
+  <i @class(['fa-brands', 'fa-facebook' => $network === 'facebook', 'fa-youtube' => $network === 'youtube', 'fa-instagram' => $network === 'instagram']) aria-hidden="true"></i>
+</a>
+```
+
+```php
+// private/front/Main/Components/Layout/Social.php — registrato con Blade::component('layout.social', Social::class)
+namespace Front\Main\Components\Layout;
+
+use Illuminate\View\Component;
+
+class Social extends Component
+{
+    private const ICONS = ['facebook' => 'fa-facebook', 'instagram' => 'fa-instagram', 'youtube' => 'fa-youtube'];
+
+    public array $links = [];
+
+    public function __construct(array $urls = [])   // ['facebook' => 'https://...', ...]
+    {
+        foreach ($urls as $network => $url) {
+            if (blank($url) || ! isset(self::ICONS[$network])) {
+                continue;                             // rete senza URL o sconosciuta: niente link vuoto
+            }
+            $this->links[] = [
+                'url'   => $url,
+                'label' => __('front::layout.social_'.$network),
+                'icon'  => self::ICONS[$network],
+            ];
+        }
+    }
+
+    public function render()
+    {
+        return view('components.layout.social');
+    }
+}
+```
+
+```blade
+{{-- components/layout/social.blade.php --}}
+@foreach ($links as $link)
+  <a href="{{ $link['url'] }}" aria-label="{{ $link['label'] }}" target="_blank" rel="noopener noreferrer">
+    <i @class(['fa-brands', $link['icon']]) aria-hidden="true"></i>
+  </a>
+@endforeach
+```
+
+- Niente catene di condizioni dentro `@class` né mappe chiave → classe nella vista: la mappa è una costante della classe.
+- `@class` resta per una o due classi accese da un booleano (`'active' => $active`) o per una classe già pronta (`$link['icon']`).
+- Passando un componente da anonimo a class based con lo stesso nome, **`php artisan view:clear`**: le viste compilate chiamano ancora l'anonimo e la pagina va in 500 (`Undefined variable $links`).
+
+Verifica: `scripts/check-views.sh` trova query, pipeline di collezioni, array letterali nelle props e `@class` con due o più confronti o più lungo di 120 caratteri (WARN); il resto (logica nascosta in una riga lunga, dati non validati) lo verifica l'agente rileggendo vista e controller.

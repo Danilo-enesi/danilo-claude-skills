@@ -30,6 +30,8 @@ Blade::component('blog.post-card', PostCard::class);
 
 Il nome registrato è quello del tag (`<x-blog.post-card>`) e la classe fa `render()` della vista con lo stesso percorso (`view('components.blog.post-card')`).
 
+Un componente anonimo che diventa class based con lo stesso nome: dopo la modifica `php artisan view:clear`, altrimenti le viste compilate chiamano ancora l'anonimo e la pagina va in 500 (`Undefined variable`). Quando serve la classe: `blade-logic.md`, Componenti con logica.
+
 ## Sì
 - Seconda volta che serve lo stesso pezzo → spostalo in `components/<concetto>/<nome>.blade.php` e sostituisci **entrambe** le copie con `<x-concetto.nome ... />`.
 - Le differenze fra un uso e l'altro diventano props (`@props(['title', 'size' => 'md'])`) o slot, non una seconda copia.

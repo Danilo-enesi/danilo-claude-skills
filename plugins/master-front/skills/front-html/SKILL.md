@@ -64,7 +64,7 @@ Percorsi relativi alla radice del plugin (`../../` da questa skill). Regola: `ru
 
 - Ogni `<img>` ha `alt`: descrittivo e tradotto se porta informazione, `alt=""` se decorativa; con `<x-picture-webp>` si passa `:alt`.
 - Video: sottotitoli se c'è parlato; mai autoplay con audio.
-- Icone decorative (font icon, svg): `aria-hidden="true"`.
+- Icone decorative (font icon, svg): `aria-hidden="true"`. Icona scelta in base a un dato (rete social, tipo di file): la classe dell'icona arriva pronta dalla classe del componente e si stampa con `@class(['fa-brands', $link['icon']])` (`rules/blade-logic.md`, Componenti con logica).
 
 ## 5b. Tabelle di dati
 

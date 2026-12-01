@@ -121,6 +121,8 @@ while IFS= read -r file; do
     case "$kind" in
       img) fail html-markup "$(rel "$file"):$line <img> senza alt (alt=\"\" se decorativa)" ;;
       altempty:*) warn html-markup "$(rel "$file"):$line <${kind#altempty:}> con alt vuoto: va bene solo se l'immagine è decorativa, altrimenti testo descrittivo tradotto" ;;
+      classmap) warn blade-logic "$(rel "$file"):$line @class con più confronti o troppo lungo: la mappa valore → classe va in un class based component che passa la classe pronta" ;;
+      classvar) warn blade-directives "$(rel "$file"):$line classe stampata con {{ }} in class=\"...\": usa @class(['...', \$var])" ;;
       rel) fail html-markup "$(rel "$file"):$line link esterno senza rel=\"noopener noreferrer\"" ;;
       input:*) warn html-markup "$(rel "$file"):$line input type=\"text\" per un campo ${kind#input:}: usa il tipo giusto" ;;
       href) warn html-markup "$(rel "$file"):$line <a href=\"#\"> o javascript: per un'azione: usa <button type=\"button\">" ;;
@@ -190,7 +192,14 @@ while IFS= read -r file; do
         print at($p), " sizes\n" if $t =~ /\s:srcset\s*=/i && $t !~ /\s:?sizes\s*=/i;
       }
     }
-    while (/<iframe\b(?:[^>"]|"[^"]*")*>/gis) { print at($-[0]), " iframe\n" unless $& =~ /\sloading\s*=/i }' "$file")
+    while (/<iframe\b(?:[^>"]|"[^"]*")*>/gis) { print at($-[0]), " iframe\n" unless $& =~ /\sloading\s*=/i }
+    # @class that maps a value to classes (2+ comparisons) or is too long: the mapping goes in a class component
+    while (/\@class\s*(\((?:[^()]++|(?1))*\))/g) {
+      my ($c, $p) = ($1, $-[0]); my $n = () = $c =~ /[!=]==?/g;
+      print at($p), " classmap\n" if $n >= 2 || length($c) > 120;
+    }
+    # a whole class name printed from a variable: @class([..., $var]) instead of class="a {{ $var }}"
+    while (/\sclass\s*=\s*"([^"]*)"/g) { my ($v, $p) = ($1, $-[0]); print at($p), " classvar\n" if $v =~ /(?:^|\s)\{\{[^}]*\}\}(?:\s|$)/ }' "$file")
 done < <(find "$VIEWS" -name '*.blade.php')
 
 # One <main> per page, in the layout around @yield('content')

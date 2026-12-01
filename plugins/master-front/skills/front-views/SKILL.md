@@ -19,10 +19,10 @@ Percorsi relativi alla radice del plugin (`../../` da questa skill).
    - email (template, blocchi, layout della mail) → non stanno nel front: skill `front-mail`.
    - lo stesso pezzo serve in due viste → un solo componente in `components/`, richiamato con `<x-...>`; prima cerca se esiste già (`rules/components-reuse.md`).
    - **prima di scrivere un blocco** cerca la sua classe radice nelle altre viste (`grep -rn 'class="[^"]*<classe>' Views/`): stesso scheletro (tag e classi) con immagini, link o testi diversi è lo **stesso componente**, le differenze diventano props (`rules/components-reuse.md`). Questo controllo lo fai **tu, leggendo le viste, sempre**: lo script trova solo le copie esatte, e se vale la pena farne un componente lo decidi tu con i criteri della regola.
-   - componente con molta logica → class based component (classe in `private/front/Main/Components/`), registrato con `Blade::component(...)` nel `FrontServiceProvider`, o nell'`AppServiceProvider` se il primo non c'è.
+   - componente con logica (scarta dati vuoti, mappa un valore su un'icona o una classe, prepara etichette tradotte) → class based component (classe in `private/front/Main/Components/<Area>/`), registrato con `Blade::component('area.nome', Classe::class)` nel `FrontServiceProvider`, o nell'`AppServiceProvider` se il primo non c'è. La classe prepara la lista pronta (es. `$links` con `url`, `label`, `icon`), la Blade fa solo `@foreach` (`rules/blade-logic.md`). Da anonimo a classe con lo stesso nome: `php artisan view:clear`.
 2. **Estendi il layout**: `@extends('layouts.main')` + `@section('content')`.
 3. **Prepara i dati nel controller** (skill `front-routes` per controller e rotta; o in un viewController): query, filtri, ordinamenti, `->with()`, e i dati da passare ai componenti (breadcrumb, titolo, immagine) già validati: la vista riceve `$breadcrumb`, non costruisce l'array (`rules/blade-logic.md`).
-4. **Scrivi il markup** semantico e accessibile (skill `front-html`) **con le direttive Blade**: `@if`, `@foreach`, `@class`, `@selected`, `@json`... (`rules/blade-directives.md`).
+4. **Scrivi il markup** semantico e accessibile (skill `front-html`) **con le direttive Blade**: `@if`, `@foreach`, `@class`, `@selected`, `@json`... (`rules/blade-directives.md`). Classi dinamiche con `@class(['base', $classe])`, mai `class="base {{ $classe }}"`; niente `@class` con una condizione per ogni valore possibile.
 5. **Traduzioni** (`rules/translations.md`): testo → `@lang('front::…')`, attributi (`title`, `alt`, `data-*`…) → `{{ __('front::…') }}`.
 6. **CSS/JS di pagina**: file in `assets/main/` + `@push('styles')` / `@push('scripts')` (`rules/no-inline.md`); pagina con molte librerie o molto JS suo → `pages/<entità>/scripts.blade.php` + `assets/main/js/pages/<entità>.js` (`rules/scripts-loading.md`). Immagini, iframe e video: skill `front-performance`.
 7. **Verifica**: `bash scripts/check-views.sh <root>`, poi rileggi tu le viste per il riuso dei componenti (passo 1): l'assenza di WARN non lo sostituisce.
@@ -33,3 +33,4 @@ Percorsi relativi alla radice del plugin (`../../` da questa skill).
 - Niente `<?php ?>`, query, `->map()`/`->filter()` nella Blade.
 - Niente array costruiti nella vista per le props (`:breadcrumb="[__(...) => Front::route(...), ...]"`): li prepara e valida il controller.
 - Niente `<style>`, `<script>`, `onclick=` nella Blade.
+- Niente mappe valore → classe o icona nella vista (`'fa-facebook' => $network === 'facebook', ...`): stanno nella classe del componente.
