@@ -17,6 +17,7 @@ plugins/master-front/
 ├── skills/                skill atomiche (una per lavoro), entry point: front-manual
 ├── rules/                 regole satellite: una regola per file, l'id è il nome del file
 ├── data/cdn-plugins.md    plugin disponibili su cdn.ene.si (si consulta con scripts/cdn.sh, non si legge intero)
+├── bots/front-master/    istruzioni del bot Orca Front Master (revisioni, domande, analisi): il suo SOUL.md in Orca rimanda qui
 ├── templates/             layout, head, scripts, header, footer, home, errors, maintenance (+ maintenance.css), componenti picture-webp (+ classe) e lang-css (solo classe), main.css, responsive.css, main.js, Beers, DESIGN.md
 └── scripts/               scaffold.sh + check-*.sh (OK / WARN / FAIL con il rimando alla regola) + design-tokens.py (DESIGN.md → variabili CSS)
 ```

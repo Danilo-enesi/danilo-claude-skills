@@ -20,7 +20,7 @@ danilo-claude-skills/
 ├── mods/                  ← Claude Code mods (repo-deck pane + mod-kit template/scripts), loaded by no plugin
 ├── plugins/
 │   ├── pdf-design/        ← separate plugin: PDF design comprehension (skills + Python scripts, all English)
-│   ├── master-front/      ← separate plugin: Master front scaffolding + manual (atomic skills in Italian, rules/, templates/, bash checks)
+│   ├── master-front/      ← separate plugin: Master front scaffolding + manual (atomic skills in Italian, rules/, templates/, bash checks, bots/ with the instructions of the Orca bot Front Master)
 │   ├── php-upgrade/       ← separate plugin: step-by-step PHP 7.x → 8.x upgrade of legacy Master 7 sites (bash/PHP scripts, guard hook, templates)
 │   ├── session-title/     ← separate plugin: session names with the user prefix (staging server only)
 │   └── prod-to-local/     ← separate plugin: copy a site from a production server to this PC (bash scripts, DPAPI vault, all English)
@@ -40,6 +40,14 @@ Most of the current skills are domain knowledge for the **Master Laravel Enesi**
 2. Add any supporting resources in the same folder.
 3. Bump the version in `.claude-plugin/plugin.json`.
 4. Commit + push.
+
+## master-front and the Orca bot Front Master
+
+The Orca bot **Front Master** (`~/.orca/bots/front-master/`) reviews, answers and analyses the front with the master-front rules. Its `SOUL.md` in Orca only points to `plugins/master-front/bots/front-master/SOUL.md`, which holds its real instructions. Every commit that adds, renames or removes a master-front skill, rule or script, or changes what one covers, updates that file in the same commit. Check that everything it cites still exists:
+
+```bash
+cd plugins/master-front && grep -oE "rules/[a-z0-9-]+\.md|scripts/[a-z0-9._-]+\.(sh|py)|data/[a-z-]+\.md" bots/front-master/SOUL.md | sort -u | while read f; do [ -e "$f" ] || echo "MISSING $f"; done
+```
 
 ## Adding a command or sub-agent
 
