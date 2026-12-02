@@ -28,14 +28,15 @@
   - Attenzione: un `tabindex` positivo porta quei campi **prima** di tutto il resto della pagina nell'ordine del Tab (menu compreso). Il DOM deve comunque essere già nell'ordine giusto: `tabindex` lo rende esplicito, non lo ripara.
 - Fuori dai form, `tabindex="0"` solo su un controllo personalizzato che non è già focalizzabile, `tabindex="-1"` per un elemento che riceve il focus da JS (modale, messaggio d'errore).
 - Ogni campo ha la sua `<label for>` (o `aria-label` se la label non si vede); i messaggi d'errore sono associati con `aria-describedby`.
-- **`placeholder` utile**: è consigliato sui campi di testo e mostra un **esempio del formato** che il campo accetta, tradotto (`translations.md`). Mai sostituisce la label e mai la ripete (label «Email» → `placeholder="nome@esempio.it"`, non «Email»).
-  - Il valore d'esempio **deve passare la validazione del server**: chi lo scrive tale e quale nel campo non riceve errori. Si scrive guardando le regole del FormRequest/validator del campo (formato, lunghezza, `regex`, `min`/`max`): telefono `+39 333 123 4567` se la regola accetta spazi e prefisso, `3331234567` se vuole solo cifre; CAP `10121`; data nel formato di `date_format`.
+- **`placeholder` utile**: è consigliato sui campi di testo e mostra un **esempio del formato** che il campo accetta, tradotto (`translations.md`). Mai sostituisce la label e mai la ripete (label «Email» → `placeholder="es. nome@esempio.it"`, non «Email»).
+  - **Sempre con il prefisso «es.»**: `es. <valore>`. Con il contrasto richiesto sotto, un valore nudo sembra già compilato; il prefisso dice che è un esempio. Il prefisso è **una sola etichetta comune** con il valore come parametro: `front::general.example` = `es. :value` (`e.g. :value`, `z. B. :value`...), usata con `__('front::general.example', ['value' => ...])`.
+  - Il valore d'esempio (quello dopo «es.») **deve passare la validazione del server**: chi lo scrive tale e quale nel campo non riceve errori. Si scrive guardando le regole del FormRequest/validator del campo (formato, lunghezza, `regex`, `min`/`max`): telefono `+39 333 123 4567` se la regola accetta spazi e prefisso, `3331234567` se vuole solo cifre; CAP `10121`; data nel formato di `date_format`.
   - Niente istruzioni indispensabili nel placeholder (sparisce mentre si scrive): vanno in un testo sotto il campo con `aria-describedby`.
   - Il colore di `::placeholder` rispetta il contrasto 4.5:1 (`design-md.md`, `scripts/contrast.py`).
   ```blade
   <label for="hp-phone">@lang('front::account.phone')</label>
   <input id="hp-phone" name="phone" type="tel" autocomplete="tel" tabindex="3"
-         placeholder="{{ __('front::account.phone_example') }}"> {{-- «+39 333 123 4567»: passa la regola di phone --}}
+         placeholder="{{ __('front::general.example', ['value' => __('front::account.phone_example')]) }}"> {{-- «es. +39 333 123 4567»: il valore passa la regola di phone --}}
   ```
 
 ## Immagini: sempre `alt`

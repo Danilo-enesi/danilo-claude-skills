@@ -54,7 +54,7 @@ Percorsi relativi alla radice del plugin (`../../` da questa skill). Regola: `ru
 ## 4. Form
 
 - Ogni campo ha la sua `<label for="id">` visibile (o `aria-label` solo se il design non ha label); il placeholder **non** sostituisce la label.
-- **Placeholder** consigliato sui campi di testo: un esempio del formato accettato, mai la label ripetuta, e un valore che **passa la validazione del server** se lo si scrive tale e quale (controlla le regole del FormRequest). Dettagli in `rules/html-markup.md`, sezione Input.
+- **Placeholder** consigliato sui campi di testo: `es. <valore>` con il prefisso dall'etichetta comune `front::general.example` (`es. :value`), un esempio del formato accettato, mai la label ripetuta, e un valore che **passa la validazione del server** se lo si scrive tale e quale (controlla le regole del FormRequest). Dettagli in `rules/html-markup.md`, sezione Input.
 - **Tipo giusto** per il dato (tabella in `rules/html-markup.md`): `type="email"`, `"tel"`, `"url"`, `"date"`, `"number"`; codici di cifre (CAP, OTP) con `type="text" inputmode="numeric"`; `autocomplete` corretto (`email`, `tel`, `given-name`, `postal-code`...).
 - **`tabindex`** su campi e bottone di invio, nell'ordine logico di compilazione (`rules/html-markup.md`, sezione Form).
 - Gruppi (radio, indirizzo): `<fieldset>` + `<legend>`.
