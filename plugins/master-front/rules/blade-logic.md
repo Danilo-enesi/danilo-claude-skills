@@ -14,6 +14,7 @@ Elaborazione dei dati e logica PHP **complessa** solo nel **controller** o in un
 - Calcoli su più passaggi, `@php` con logica, funzioni definite nella vista.
 - Relazioni caricate in lazy-load dentro un `@foreach` (N+1): `->with()` nel controller.
 
+- Campi di un form generati con un `@foreach` su un array di tuple scritto nella vista (`[['email', 'email', 'email', __('...')], ...]`) per due o tre input: si scrivono uno per uno in HTML esplicito, si leggono a colpo d'occhio. Se lo stesso campo si ripete in più viste è un componente (`components-reuse.md`).
 - Strutture dati costruite nella vista per passarle a un componente: array letterali con traduzioni, rotte, catene `?->`, cast (WARN).
 
 ## Dati per i componenti: una variabile dal controller

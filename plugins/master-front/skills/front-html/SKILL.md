@@ -58,7 +58,8 @@ Percorsi relativi alla radice del plugin (`../../` da questa skill). Regola: `ru
 - **Tipo giusto** per il dato (tabella in `rules/html-markup.md`): `type="email"`, `"tel"`, `"url"`, `"date"`, `"number"`; codici di cifre (CAP, OTP) con `type="text" inputmode="numeric"`; `autocomplete` corretto (`email`, `tel`, `given-name`, `postal-code`...).
 - **`tabindex`** su campi e bottone di invio, nell'ordine logico di compilazione (`rules/html-markup.md`, sezione Form).
 - Gruppi (radio, indirizzo): `<fieldset>` + `<legend>`.
-- Obbligatori: `required` (e l'asterisco spiegato a parole); errori: `aria-invalid="true"` sul campo e il messaggio collegato con `aria-describedby`, vicino al campo.
+- Obbligatori: `required` (e l'asterisco spiegato a parole); errori: `aria-invalid="true"` sul campo e il messaggio collegato con `aria-describedby`, vicino al campo. La classe d'errore con `@class(['hp-control', 'hp-invalid' => $errors->has('email')])`, mai `@error` dentro `class="..."`; aria e messaggio restano con `@error` (`rules/blade-directives.md`).
+- Pochi campi (2-3) si scrivono uno per uno, non con un `@foreach` su un array di tuple nella vista (`rules/blade-logic.md`).
 - Il bottone di invio è un `<button type="submit">` con un testo che dice cosa fa («Invia richiesta», non «OK»).
 
 ## 5. Immagini e media

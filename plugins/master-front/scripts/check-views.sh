@@ -73,6 +73,7 @@ while IFS= read -r file; do
   grep -qE '<\?php|<\?=' "$file" && fail blade-directives "$(rel "$file"): PHP crudo (<?php): usa le direttive Blade"
   grep -qE '@php\b' "$file" && warn blade-logic "$(rel "$file"): @php: solo per una variabile banale, la logica va nel controller o in un viewController"
   grep -qE '\{!! *json_encode\(' "$file" && fail blade-directives "$(rel "$file"): {!! json_encode() !!}: usa @json() o Js::from()"
+  grep -qE 'class="[^"]*@error\(' "$file" && warn blade-directives "$(rel "$file"): @error dentro class=\"...\": usa @class(['...', 'classe' => \$errors->has('campo')])"
 done < <(find "$VIEWS" -name '*.blade.php')
 
 # Translations: @lang for element text (not escaped), {{ __() }} inside attributes (escaped)

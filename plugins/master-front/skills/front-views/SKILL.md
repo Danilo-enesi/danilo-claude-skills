@@ -33,4 +33,6 @@ Percorsi relativi alla radice del plugin (`../../` da questa skill).
 - Niente `<?php ?>`, query, `->map()`/`->filter()` nella Blade.
 - Niente array costruiti nella vista per le props (`:breadcrumb="[__(...) => Front::route(...), ...]"`): li prepara e valida il controller.
 - Niente `<style>`, `<script>`, `onclick=` nella Blade.
+- Niente `@error` dentro `class="..."`: `@class([..., 'classe' => $errors->has('campo')])` (`rules/blade-directives.md`).
+- Niente `@foreach` su array di tuple scritti nella vista per generare pochi campi di un form: HTML esplicito, uno per uno (`rules/blade-logic.md`).
 - Niente mappe valore → classe o icona nella vista (`'fa-facebook' => $network === 'facebook', ...`): stanno nella classe del componente.
