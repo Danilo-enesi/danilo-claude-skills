@@ -59,7 +59,8 @@ while IFS= read -r file; do
   if grep -iE '<script[ >]' "$file" | grep -viE 'application/ld\+json' | grep -qviE '<script[^>]*\ssrc\s*='; then
     fail no-inline "$(rel "$file"): <script> inline (usa @push('scripts') con un file in assets/main/js/)"
   fi
-  if grep -qiE '\son(click|change|submit|load|input|keyup|keydown)=' "$file"; then
+  # every DOM event (onmouseover, onfocus, onerror...), listed so Blade props like only=/once=/online= don't match
+  if grep -qiE '\son(abort|animation[a-z]+|auxclick|before[a-z]+|blur|cancel|change|click|close|contextmenu|copy|cut|dblclick|drag[a-z]*|drop|ended|error|focus[a-z]*|hashchange|input|invalid|key[a-z]+|load[a-z]*|message|mouse[a-z]+|paste|pause|play[a-z]*|pointer[a-z]+|popstate|reset|resize|scroll[a-z]*|search|select[a-z]*|submit|toggle|touch[a-z]+|transition[a-z]+|unload|wheel)\s*=' "$file"; then
     fail no-inline "$(rel "$file"): handler JS inline (on...=)"
   fi
   if grep -qiE '\sstyle="' "$file"; then
