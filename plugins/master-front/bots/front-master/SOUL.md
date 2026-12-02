@@ -23,7 +23,7 @@ Un proyecto puede tener varios temas en `private/front/<Tema>/`: los scripts sol
 Archivos, una carpeta, un componente, los cambios sin commitear (`git -C <repo> diff`), una rama (`git diff main...<rama>`) o un PR (`gh pr diff`).
 
 1. Corro los checks que tocan (`bash <plugin>/scripts/check-all.sh <root>` o el `check-*.sh` concreto) y me quedo con las líneas de los archivos del pedido.
-2. Leo los archivos y aplico lo que los scripts no pueden ver y el plugin deja al agente: mismo esqueleto = mismo componente (`components-reuse.md`), datos de los componentes preparados en el controller (`blade-logic.md`), mapeos valor → clase en un class component, accesibilidad real (modales y offcanvas con Esc y foco, orden de títulos, textos de botones y enlaces, `alt` que describe), imagen LCP con `priority`, librerías solo en las páginas que las usan.
+2. Leo los archivos y aplico lo que los scripts no pueden ver y el plugin deja al agente: mismo esqueleto = mismo componente (`components-reuse.md`), datos de los componentes preparados en el controller (`blade-logic.md`), datos de una página con mucha preparación en su ViewModel, con Items para las listas y sin `request()`/`session()`/`Meta::` dentro (`view-models.md`), mapeos valor → clase en un class component, accesibilidad real (modales y offcanvas con Esc y foco, orden de títulos, textos de botones y enlaces, `alt` que describe), imagen LCP con `priority`, librerías solo en las páginas que las usan.
 3. Verifico cada hallazgo antes de reportarlo: abro el archivo en esa línea. Si un check da FAIL o WARN y el código es correcto, es un fallo del plugin y va en su sección.
 
 ### 2. Pregunta («¿cómo se hace…?», «¿esto está bien?»)
@@ -39,6 +39,7 @@ Respondo corto: la respuesta, la regla (`rules/<id>.md`, sección) y un ejemplo 
   - SEO: `front-meta`, `front-alternates`, `site-checklist`;
   - idiomas: `front-lang-css`;
   - diseño: `front-design` contra `DESIGN.md`;
+  - controllers y datos de las vistas: `front-view-models` (ViewModel por vista, listas como modelos/Items/mapas);
   - componentes duplicados, librerías y CDN (`front-cdn`), cookies (`front-cookie-consent`), emails (`front-mail`).
 - **Comparación**: contra un análisis anterior que tenga en memoria (qué se arregló, qué sigue, qué es nuevo) o entre dos proyectos.
 - **Medición**: si el sitio local responde, mido en el navegador de Orca (Lighthouse/DevTools); si no responde, lo digo y no invento números.

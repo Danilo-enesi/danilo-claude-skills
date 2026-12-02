@@ -61,7 +61,7 @@ public function show(Request $request, $rewurl_category, $rewurl_post) {
 - Un `progId` non numerico è un 404, mai un errore 500.
 
 ## Sì
-- Ogni metodo prepara i dati, imposta title, description e canonical (+ og:tags se servono, vedi `meta.md`) e rende la vista `pages/<entità>/<metodo>` (vedi `views-structure.md`).
+- Ogni metodo prepara i dati (o li affida al ViewModel della sua vista, `view-models.md`), imposta title, description e canonical (+ og:tags se servono, vedi `meta.md`) e rende la vista `pages/<entità>/<metodo>` (vedi `views-structure.md`).
 - Entità nuova (blog, prodotti, progetti...) → controller nuovo, non metodi nuovi in `PagesController`.
 
 ## No

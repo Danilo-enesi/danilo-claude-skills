@@ -6,7 +6,7 @@ Un dato che serve a più Blade si carica **una volta per richiesta, in un posto 
 |---|---|
 | serve a viste precise (header, footer, menu, social) | **view composer** + builder singleton, registrato in `FrontServiceProvider::boot()` su un elenco esplicito di viste |
 | fatto globale del sito (contatti, impostazioni) | `Front::loadSharedContent()` in `private/master/Foundation/Front.php` + `Dom::config('chiave')` |
-| una sola pagina | controller → `view('...', [...])` |
+| una sola pagina | controller → `view('...', [...])`; dati tanti o da preparare → il ViewModel della vista (`view-models.md`) |
 | per il JS | `window.front` o `data-*` |
 
 ## No
