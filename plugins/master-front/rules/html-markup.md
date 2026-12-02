@@ -28,7 +28,17 @@
   - Attenzione: un `tabindex` positivo porta quei campi **prima** di tutto il resto della pagina nell'ordine del Tab (menu compreso). Il DOM deve comunque essere già nell'ordine giusto: `tabindex` lo rende esplicito, non lo ripara.
 - Fuori dai form, `tabindex="0"` solo su un controllo personalizzato che non è già focalizzabile, `tabindex="-1"` per un elemento che riceve il focus da JS (modale, messaggio d'errore).
 - Ogni campo ha la sua `<label for>` (o `aria-label` se la label non si vede); i messaggi d'errore sono associati con `aria-describedby`.
-- **`placeholder` utile**: è consigliato sui campi di testo e mostra un **esempio del formato** che il campo accetta, tradotto (`translations.md`). Mai sostituisce la label e mai la ripete (label «Email» → `placeholder="es. nome@esempio.it"`, non «Email»).
+- **`placeholder` utile**: va sui campi della tabella sotto e mostra un **esempio del formato** che il campo accetta, o del contenuto che serve, tradotto (`translations.md`). Mai sostituisce la label e mai la ripete (label «Email» → `placeholder="es. nome@esempio.it"`, non «Email»). Criterio: c'è un formato da imparare o un contenuto da orientare.
+
+  | Placeholder **sì** | Placeholder **no** |
+  |---|---|
+  | email (`es. nome@esempio.it`) | nome, cognome, indirizzo: ovvi, li riempie l'autocompletamento |
+  | telefono (`es. +39 333 123 4567`) | password: niente esempi; i requisiti sotto con `aria-describedby` |
+  | URL (`es. https://www.esempio.it`) | `date`, `time`, `datetime-local` nativi: il browser ignora il placeholder |
+  | codici con formato: CAP, P.IVA, codice fiscale, IBAN, targa | `number` (quantità, età): `min`/`max`/`step`, il valore iniziale in `value` |
+  | data in un campo di testo con datepicker (formato di `date_format`) | `select`, checkbox, radio, range, color, file: non lo supportano (nel `select` la prima opzione vuota fa da guida) |
+  | ricerca (`es. casco`) | OTP / codice ricevuto: il formato («6 cifre») sotto il campo, un esempio si confonde con il codice vero |
+  | `<textarea>` quando un esempio breve (una riga) orienta il contenuto | `<textarea>` libero senza niente da orientare (ripeterebbe la label); honeypot e campi nascosti |
   - **Sempre con il prefisso «es.»**: `es. <valore>`. Con il contrasto richiesto sotto, un valore nudo sembra già compilato; il prefisso dice che è un esempio. Il prefisso è **una sola etichetta comune** con il valore come parametro: `front::general.example` = `es. :value` (`e.g. :value`, `z. B. :value`...), usata con `__('front::general.example', ['value' => ...])`.
   - Il valore d'esempio (quello dopo «es.») **deve passare la validazione del server**: chi lo scrive tale e quale nel campo non riceve errori. Si scrive guardando le regole del FormRequest/validator del campo (formato, lunghezza, `regex`, `min`/`max`): telefono `+39 333 123 4567` se la regola accetta spazi e prefisso, `3331234567` se vuole solo cifre; CAP `10121`; data nel formato di `date_format`.
   - Niente istruzioni indispensabili nel placeholder (sparisce mentre si scrive): vanno in un testo sotto il campo con `aria-describedby`.
