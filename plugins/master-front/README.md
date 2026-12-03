@@ -42,7 +42,7 @@ plugins/master-front/
 | `front-alternates` | siti multilingua: alternate hreflang + x-default con il trait `SetsAlternates` (salta i siti monolingua, scarta le URL vuote), `urlLang()` nel model, override di `Meta` se il core non li supporta |
 | `front-meta` | title, description, canonical e og:tags in ogni action che rende una vista; pagina 1 = lista base; bug del canonical come `<meta>` |
 | `front-shared-data` | dati condivisi fra più viste |
-| `front-view-models` | i dati di una pagina in una classe: `ViewModels/<Entità>/<Vista>ViewModel` con `Arrayable`, liste come model, Item o mappe, il controller tiene 404, sessione e Meta |
+| `front-view-models` | i dati delle viste in una classe per controller: `ViewModels/<Entità>ViewModel` con un metodo per vista che restituisce l'array (`@return array{...}`), liste come model, Item o mappe, blocchi riusabili in `ViewModels/Shared/`, il controller tiene 404, sessione e Meta |
 | `front-routes` | controller per entità (resource), PagesController, rotte per lingua tradotte, redirect della root |
 | `front-design` | CSS e HTML da `DESIGN.md`: token in variabili CSS (`scripts/design-tokens.py`), componenti come classi, DESIGN.md sempre aggiornato |
 | `front-cdn` | prima di installare una libreria: `scripts/cdn.sh <nome>` dà URL, versioni e blocco preventivo EPP su cdn.ene.si (lista in `data/cdn-plugins.md`, mai letta intera) |
@@ -64,6 +64,6 @@ Senza argomento usano la root git della cartella corrente. Exit code 1 se c'è a
 - `Views/layouts/` solo layout; `Views/partials/base/` head e scripts; `components/<concetto>/`; `pages/<entità>/`; niente `mail/`: le email vivono nei moduli dell'admin (`rules/mail.md`).
 - Accessibilità (skill `front-html`): modali e offcanvas, anche scritti a mano, con Esc e focus che torna al bottone; `prefers-reduced-motion`; slider con pausa; Beers con dialog, notifiche ed errori accessibili (`rules/beers-a11y.md`, patch funzione per funzione nei progetti); contrasto AA con `scripts/contrast.py` (`rules/design-md.md`); email accessibili (`rules/mail.md`).
 - Ciò che si usa due volte è un componente (`rules/components-reuse.md`): stesso scheletro con dati diversi è lo stesso componente, i dati sono props.
-- I dati per i componenti (breadcrumb, titolo...) li prepara e valida il controller, la vista riceve una variabile (`rules/blade-logic.md`); quando sono tanti o da preparare, il ViewModel della vista (`rules/view-models.md`).
+- I dati per i componenti (breadcrumb, titolo...) li prepara e valida il controller, la vista riceve una variabile (`rules/blade-logic.md`); quando sono tanti o da preparare, il metodo della vista nel ViewModel del controller (`rules/view-models.md`).
 - `assets/main/` = tema Main; Beers in `assets/common/beers/`; email utente in `assets/mail/`.
 - CSS globale `main.css`, media query solo in `responsive.css`, in produzione `base.min.css` / `base.min.js`.

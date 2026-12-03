@@ -1,11 +1,12 @@
 <?php
 
-namespace Front\Main\ViewModels\Entity;
+namespace Front\Main\ViewModels\Shared;
 
 /**
- * One element of a list of pages/entity/view.blade.php (master-front rules/view-models.md, Liste).
- * Copy to private/front/Main/ViewModels/<Entity>/<Thing>Item.php. Same shape for a part (a block with its own
- * identity, e.g. a form with its defaults): final, public readonly, named constructor.
+ * One element of a list in a ViewModel (master-front rules/view-models.md, Liste).
+ * Copy to private/front/Main/ViewModels/Shared/<Thing>Item.php. Same shape for a Shared block (booking form, search
+ * filters, sign-up: its defaults and options): final, public readonly, named constructor; a block may read its
+ * options from the database, an Item does not.
  * No queries: it gets the model with its relations already loaded. Fallbacks are decided here, never in the view.
  */
 final class EntityItem

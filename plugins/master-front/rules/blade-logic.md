@@ -1,6 +1,6 @@
 # Regola: niente logica complessa nelle Blade
 
-Elaborazione dei dati e logica PHP **complessa** solo nel **controller** o nel **ViewModel** della vista (`view-models.md`). La Blade riceve i dati già pronti.
+Elaborazione dei dati e logica PHP **complessa** solo nel **controller** o nel suo **ViewModel** (`view-models.md`). La Blade riceve i dati già pronti.
 
 ## Sì, nella Blade
 - `@if` / `@unless` / `@isset` semplici.
@@ -46,7 +46,7 @@ return view('pages.brands.show', [
 ]);
 ```
 
-Quando i dati della pagina sono tanti (più di 5 chiavi, liste da preparare, la stessa vista in più action) non si accumulano nel controller: vanno nel ViewModel della vista (`view-models.md`).
+Quando i dati della pagina sono tanti (più di 5 chiavi, liste da preparare, la stessa vista in più action) non si accumulano nel controller: vanno nel ViewModel del controller, un metodo per vista (`view-models.md`).
 
 Perché: la vista si legge senza decifrare PHP, e il controller è l'unico posto dove un valore mancante diventa una decisione (404, fallback, redirect) invece di un `(string) null` che stampa una voce vuota. Lo stesso array serve anche ai dati strutturati (`BreadcrumbList`) senza ricostruirlo.
 

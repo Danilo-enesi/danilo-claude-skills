@@ -71,7 +71,7 @@ done < <(find "$VIEWS" -name '*.blade.php')
 # Blade directives over raw PHP (this applies to partials/base/ too)
 while IFS= read -r file; do
   grep -qE '<\?php|<\?=' "$file" && fail blade-directives "$(rel "$file"): PHP crudo (<?php): usa le direttive Blade"
-  grep -qE '@php\b' "$file" && warn blade-logic "$(rel "$file"): @php: solo per una variabile banale, la logica va nel controller o nel ViewModel della vista"
+  grep -qE '@php\b' "$file" && warn blade-logic "$(rel "$file"): @php: solo per una variabile banale, la logica va nel controller o nel suo ViewModel"
   grep -qE '\{!! *json_encode\(' "$file" && fail blade-directives "$(rel "$file"): {!! json_encode() !!}: usa @json() o Js::from()"
   grep -qE 'class="[^"]*@error\(' "$file" && warn blade-directives "$(rel "$file"): @error dentro class=\"...\": usa @class(['...', 'classe' => \$errors->has('campo')])"
 done < <(find "$VIEWS" -name '*.blade.php')
@@ -87,7 +87,7 @@ done < <(find "$VIEWS" -name '*.blade.php')
 # Complex logic belongs to controllers / ViewModels: queries fail, collection pipelines warn
 while IFS= read -r file; do
   grep -qE '(::(where|query|find|findOrFail|all|first|whereIn|with)\(|DB::|->get\(\)|->paginate\()' "$file" \
-    && fail blade-logic "$(rel "$file"): query nella Blade: va nel controller o nel ViewModel della vista"
+    && fail blade-logic "$(rel "$file"): query nella Blade: va nel controller o nel suo ViewModel"
   grep -qE '(->(map|filter|groupBy|sortBy|sortByDesc|reduce|pluck|reject|flatMap)\(|collect\()' "$file" \
     && warn blade-logic "$(rel "$file"): trasformazione di collezione nella Blade: preparala nel controller"
   # a component prop bound to an array literal built from translations/routes/calls: the controller prepares it

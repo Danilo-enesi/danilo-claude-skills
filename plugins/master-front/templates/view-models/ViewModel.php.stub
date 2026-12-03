@@ -1,60 +1,53 @@
 <?php
 
-namespace Front\Main\ViewModels\Entity;
+namespace Front\Main\ViewModels;
 
-use Illuminate\Contracts\Support\Arrayable;
+use Front\Main\ViewModels\Shared\EntityItem;
 use Illuminate\Support\Collection;
 
 /**
- * Data of pages/entity/view.blade.php (master-front rules/view-models.md).
- * Copy to private/front/Main/ViewModels/<Entity>/<View>ViewModel.php, rename namespace and class, keep only what the
- * view uses. The controller finds the record (404, redirect), reads the request and the session, sets Meta, then:
- *     return view('pages.entity.view', new ViewViewModel($record, $request->user()));
+ * Data of the pages/entity/* views of EntityController (master-front rules/view-models.md).
+ * Copy to private/front/Main/ViewModels/<Entity>ViewModel.php, rename the class, keep only the methods of the views
+ * that need one. One public method per view, named after the action, returning the Blade variables. The controller
+ * finds the record (404, redirect), reads the request and the session, sets Meta, then:
+ *     return view('pages.entity.show', $vm->show($record, $request->user()));
  * No request(), session(), auth(), old(), Meta:: and no writes in here.
  */
-final class ViewViewModel implements Arrayable
+final class EntityViewModel
 {
-    public function __construct(
-        private readonly ?Model $record = null,   // found and checked by the controller; null = create
-        private readonly ?User $user = null,      // request values as plain data, never the Request
-    ) {}
-
-    /** Also used by the controller: Meta::set('title', $vm->title()) */
-    public function title(): string
+    /**
+     * @return array{records: Collection<int, Model>, categories: Collection<int, Category>}
+     */
+    public function index(): array
     {
-        return (string) $this->record?->translation?->title;
+        return [
+            'records'    => Model::query()->with('translation')->orderBy('position')->get(),
+            'categories' => $this->categories(),
+        ];
     }
 
-    /** @return Collection<int, Category> models the view reads as they are */
-    public function categories(): Collection
+    /**
+     * Same method for create and edit (pages/entity/form): $record null = create.
+     *
+     * @return array{record: ?Model, title: string, categories: Collection<int, Category>, items: list<EntityItem>, statusOptions: array<string, string>}
+     */
+    public function form(?Model $record = null, ?User $user = null): array
+    {
+        return [
+            'record'        => $record,
+            'title'         => (string) $record?->translation?->title,       // also read by the controller for Meta
+            'categories'    => $this->categories(),
+            'items'         => $record?->items->map(fn ($row) => EntityItem::fromModel($row))->all() ?? [],
+            'statusOptions' => [                                              // simple map: value => label
+                'draft'     => __('front::entity.status_draft'),
+                'published' => __('front::entity.status_published'),
+            ],
+        ];
+    }
+
+    /** Shared by more views of this controller */
+    private function categories(): Collection
     {
         return Category::query()->with('translation')->orderBy('position')->get();
-    }
-
-    /** @return list<EntityItem> elements prepared one by one (rules/view-models.md, Liste) */
-    public function items(): array
-    {
-        return $this->record?->items->map(fn ($row) => EntityItem::fromModel($row))->all() ?? [];
-    }
-
-    /** @return array<string, string> simple map: value => label (select options) */
-    public function statusOptions(): array
-    {
-        return [
-            'draft'     => __('front::entity.status_draft'),
-            'published' => __('front::entity.status_published'),
-        ];
-    }
-
-    /** The Blade variables: every method called once */
-    public function toArray(): array
-    {
-        return [
-            'record'        => $this->record,
-            'title'         => $this->title(),
-            'categories'    => $this->categories(),
-            'items'         => $this->items(),
-            'statusOptions' => $this->statusOptions(),
-        ];
     }
 }

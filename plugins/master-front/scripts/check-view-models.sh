@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# The data of a page view lives in its ViewModel (rules/view-models.md): controllers don't build big or logic-filled
-# arrays for pages/ views, ViewModels don't touch the request, the session, Meta or the database writes.
+# The data of the page views of a controller lives in its ViewModel, one method per view (rules/view-models.md):
+# controllers don't build big or logic-filled arrays for pages/ views, ViewModels don't touch the request, the session,
+# Meta or the database writes.
 # Usage: check-view-models.sh [project-root]
 source "$(dirname "$0")/lib.sh" "$@"
 C="$ROOT/private/front/Main/Controllers"
@@ -18,7 +19,7 @@ if [ -d "$C" ]; then
       [ "$keys" -gt "$MAX_KEYS" ] && why+=("$keys chiavi")
       [ "$logic" = 1 ] && why+=("closure/->map()/array_filter() nell'array")
       if [ ${#why[@]} -gt 0 ]; then
-        warn view-models "$(rel "$file"):$line view('$name') con $(IFS='|'; echo "${why[*]}" | sed 's/|/, /g'): i dati della vista vanno in un ViewModel"
+        warn view-models "$(rel "$file"):$line view('$name') con $(IFS='|'; echo "${why[*]}" | sed 's/|/, /g'): i dati della vista vanno in un metodo del ViewModel del controller"
       fi
     # shortcut: strings are skipped, comments are not; a quote inside a PHP comment can skew the count of that call
     done < <(perl -0777 -ne '
@@ -47,13 +48,13 @@ if [ -d "$C" ]; then
   # ViewModel prepares it once. Branches of the same action (error/ok) don't count.
   while IFS= read -r name; do
     where=$(awk -F'\t' -v n="$name" '$1 == n { print $4 }' "$seen" | paste -sd, - | sed 's/,/, /g')
-    warn view-models "view('$name') resa con un array da più action ($where): un solo ViewModel per la vista"
+    warn view-models "view('$name') resa con un array da più action ($where): un solo metodo del ViewModel del controller per la vista"
   done < <(awk -F'\t' '{ if (!(($1, $2) in m)) { m[$1, $2] = 1; n[$1]++ } if ($3 > k[$1]) k[$1] = $3 }
                        END { for (v in n) if (n[v] > 1 && k[v] >= 2) print v }' "$seen")
   rm -f "$seen"
 fi
 
-# ViewModels, Items and parts
+# ViewModels, Items and Shared blocks
 if [ -d "$VM" ]; then
   while IFS= read -r file; do
     # code only: PHP comments may name what is forbidden
@@ -68,19 +69,22 @@ if [ -d "$VM" ]; then
 
     case "$file" in
       *ViewModel.php)
-        grep -qE 'implements[^{]*\bArrayable\b' <<< "$code" \
-          || warn view-models "$(rel "$file"): non implementa Arrayable (return view('...', \$vm) distribuisce le variabili solo così)"
-        # ViewModels/<Entity>/<View>ViewModel.php <-> Views/pages/<entity>/<view>.blade.php (StudlyCase -> kebab-case)
-        sub="${file#"$VM"/}"; sub="${sub%ViewModel.php}"
-        view=$(perl -pe 's/(?<=[a-z0-9])([A-Z])/-$1/g; $_ = lc' <<< "$sub")
-        if [ -f "$VIEWS/pages/$view.blade.php" ]; then
-          [ ${#bad[@]} -eq 0 ] && ok view-models "$(rel "$file") -> pages/$view.blade.php"
+        # ViewModels/<Entity>ViewModel.php <-> Controllers/<Entity>Controller.php; a subfolder is the old one-per-view layout
+        sub="${file#"$VM"/}"; entity="${sub%ViewModel.php}"
+        if [[ "$sub" == */* ]]; then
+          warn view-models "$(rel "$file"): un ViewModel per vista; uno per controller, ViewModels/<Entità>ViewModel.php con un metodo per vista"
+        elif [ -f "$C/${entity}Controller.php" ]; then
+          [ ${#bad[@]} -eq 0 ] && ok view-models "$(rel "$file") -> Controllers/${entity}Controller.php"
         else
-          warn view-models "$(rel "$file"): manca la sua vista pages/$view.blade.php (un ViewModel per vista, stesso percorso)"
+          warn view-models "$(rel "$file"): manca il suo controller Controllers/${entity}Controller.php (un ViewModel per controller, stesso nome)"
         fi
+        # every public method returning an array documents its keys: @return array{...}
+        while IFS= read -r m; do
+          [ -n "$m" ] && warn view-models "$(rel "$file"): $m(): array senza @return array{...} nel docblock (le chiavi sono le variabili della vista)"
+        done < <(perl -0777 -ne 'while (/(\/\*\*(?:(?!\*\/).)*\*\/\s*)?public\s+function\s+(\w+)\s*\([^)]*\)\s*:\s*array\b/gs) { my ($doc, $m) = ($1 // "", $2); print "$m\n" unless $doc =~ /\@return\s+array\{/ }' "$file")
         ;;
       *)
-        # The brake (rules/view-models.md, «Quando una classe a parte»): an Item or a part has its own file only when it
+        # The brake (rules/view-models.md, «Quando una classe a parte»): an Item or a Shared block has its own file only when it
         # is reused (a controller/endpoint, a Blade or class component, or 2+ ViewModels) or has real logic.
         # shortcut: «real logic» is guessed (3+ properties and a from…() that does more than copy); the agent judges the rest
         class=$(basename "$file" .php)
@@ -91,9 +95,9 @@ if [ -d "$VM" ]; then
           props=$(grep -oE 'public readonly' <<< "$code" | wc -l)
           copy=$(perl -0777 -ne 'while (/static function from\w*\([^)]*\)[^{]*\{(.*?)\n    \}/gs) { my $b = $1; $b =~ s/new (self|static)\(//g; print "1\n" unless $b =~ /[\w>]\s*\(|\?/ }' <<< "$code" | head -1)
           if [ "$props" -le 2 ]; then
-            warn view-models "$(rel "$file"): classe di supporto usata da un solo ViewModel (o da nessuno), con $props proprietà: una mappa o una variabile del ViewModel basta"
+            warn view-models "$(rel "$file"): classe di Shared/ usata da un solo ViewModel (o da nessuno), con $props proprietà: una mappa o una chiave dell'array della vista basta"
           elif [ "$copy" = 1 ]; then
-            warn view-models "$(rel "$file"): classe di supporto usata da un solo ViewModel (o da nessuno), il suo from…() copia soltanto: i dati pronti restano una variabile del ViewModel"
+            warn view-models "$(rel "$file"): classe di Shared/ usata da un solo ViewModel (o da nessuno), il suo from…() copia soltanto: i dati pronti restano una chiave dell'array della vista"
           fi
         fi
         ;;

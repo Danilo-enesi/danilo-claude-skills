@@ -51,6 +51,6 @@ I percorsi `rules/`, `scripts/`, `templates/` sono relativi alla radice del plug
 - `DESIGN.md` nella root è obbligatorio: si usa per colori, font, spaziature e componenti, e ogni modifica al design si riporta lì nella stessa modifica (`rules/design-md.md`).
 - Direttive Blade, non PHP crudo (`rules/blade-directives.md`).
 - Traduzioni: `@lang` per il testo, `{{ __() }}` negli attributi (`rules/translations.md`).
-- Logica complessa nel controller o nel ViewModel della vista, mai nella Blade (`rules/blade-logic.md`, `rules/view-models.md`).
+- Logica complessa nel controller o nel suo ViewModel, mai nella Blade (`rules/blade-logic.md`, `rules/view-models.md`).
 - Asset locali sempre con `Version::get()`, in produzione un solo file minificato (`rules/assets-versioning.md`).
 - In un repo esistente con un'altra struttura: adattati e chiedi prima di spostare file.
