@@ -128,7 +128,8 @@ while IFS= read -r file; do
       rel) fail html-markup "$(rel "$file"):$line link esterno senza rel=\"noopener noreferrer\"" ;;
       input:*) warn html-markup "$(rel "$file"):$line input type=\"text\" per un campo ${kind#input:}: usa il tipo giusto" ;;
       href) warn html-markup "$(rel "$file"):$line <a href=\"#\"> o javascript: per un'azione: usa <button type=\"button\">" ;;
-      tabindex) warn html-markup "$(rel "$file"):$line campo del form senza tabindex (ordine logico di compilazione)" ;;
+      tabindex) fail html-markup "$(rel "$file"):$line tabindex positivo: l'ordine del Tab è quello del DOM, valgono solo 0 e -1" ;;
+      tabindexvar) warn html-markup "$(rel "$file"):$line tabindex calcolato con {{ }}: niente contatori, l'ordine del Tab è quello del DOM (solo 0 e -1)" ;;
       h1) warn html-markup "$(rel "$file"):$line più di un <h1> nella stessa vista: uno solo per pagina" ;;
       tablename) fail html-markup "$(rel "$file"):$line <table> senza nome: aria-labelledby verso il titolo visibile, o <caption class=\"visually-hidden\">" ;;
       thscope) fail html-markup "$(rel "$file"):$line <th> senza scope=\"col\"/\"row\"" ;;
@@ -160,14 +161,11 @@ while IFS= read -r file; do
     }
     # data-epp links (privacy/cookie policy) are the EPP library convention: href="#" is expected there
     while (/<a\b(?:[^>"]|"[^"]*")*>/gis) { my ($t, $p) = ($&, $-[0]); print at($p), " href\n" if $t =~ /\shref\s*=\s*"(?:#|javascript:[^"]*)"/i && $t !~ /\sdata-epp/i }
-    # form fields (not hidden) and submit buttons inside a <form> need a tabindex
-    while (/<form\b.*?<\/form>/gis) {
-      my ($form, $start) = ($&, $-[0]);
-      while ($form =~ /<(input|select|textarea|button)\b(?:[^>"]|"[^"]*")*>/gis) {
-        my ($t, $p) = ($&, $start + $-[0]);
-        next if $t =~ /\stype\s*=\s*"hidden"/i || ($1 =~ /button/i && $t =~ /\stype\s*=\s*"button"/i);
-        print at($p), " tabindex\n" unless $t =~ /\stabindex\s*=/i;
-      }
+    # positive tabindex breaks the DOM order (and modal focus traps); a computed one is not readable here
+    while (/\stabindex\s*=\s*"\s*([^"]*)"/gi) {
+      my ($v, $p) = ($1, $-[0]);
+      if ($v =~ /^\+?0*[1-9]\d*\s*$/) { print at($p), " tabindex\n" }
+      elsif ($v =~ /\{\{|\{!!/) { print at($p), " tabindexvar\n" }
     }
     # data tables need a name (aria-labelledby/aria-label or <caption>) and scope on every <th>; layout tables
     # (role="presentation", emails only) are skipped

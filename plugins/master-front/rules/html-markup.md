@@ -24,9 +24,9 @@
 | scelta da elenco | `<select>`, radio o checkbox, non un testo libero |
 
 - `inputmode` cambia solo la tastiera mobile: si usa quando `type` non basta (cifre che non sono numeri).
-- **`tabindex` nei form**: campi e bottone di invio hanno `tabindex` nell'ordine logico di compilazione (`1`, `2`, `3`... senza buchi; più form nella stessa pagina continuano la numerazione). Gli elementi che non sono campi (link nel testo, icone) restano senza `tabindex`, o con `tabindex="-1"` se non devono ricevere il focus.
-  - Attenzione: un `tabindex` positivo porta quei campi **prima** di tutto il resto della pagina nell'ordine del Tab (menu compreso). Il DOM deve comunque essere già nell'ordine giusto: `tabindex` lo rende esplicito, non lo ripara.
-- Fuori dai form, `tabindex="0"` solo su un controllo personalizzato che non è già focalizzabile, `tabindex="-1"` per un elemento che riceve il focus da JS (modale, messaggio d'errore).
+- **Ordine del Tab = ordine del DOM**, nei form e in tutta la pagina: campi e bottone di invio si scrivono nel markup nell'ordine logico di compilazione. Se l'ordine visivo non coincide, si corregge il DOM, non con `tabindex` né con `order` / `flex-direction: *-reverse` del CSS.
+- **Mai `tabindex` positivo** (`1`, `2`, `3`...), neanche calcolato (`tabindex="{{ $i++ }}"`): toglie l'elemento dall'ordine del DOM e lo porta prima di tutto il resto della pagina, anche se sta in un modale chiuso o nel footer; rompe la trappola del focus di modali e offcanvas (il Tab esce verso i campi con numero più basso fuori dal pannello); due componenti con la stessa numerazione nella stessa pagina si scontrano (WCAG 2.4.3, ordine del focus).
+- Valgono solo `tabindex="0"`, su un controllo personalizzato che non è già focalizzabile, e `tabindex="-1"`, per un elemento che riceve il focus da JS o che non deve riceverlo dal Tab (pannello di un modale, messaggio d'errore, slide nascoste). Campi, link e bottoni nativi non ne hanno bisogno.
 - Ogni campo ha la sua `<label for>` (o `aria-label` se la label non si vede); i messaggi d'errore sono associati con `aria-describedby`.
 - **`placeholder` utile**: va sui campi della tabella sotto e mostra un **esempio del formato** che il campo accetta, o del contenuto che serve, tradotto (`translations.md`). Mai sostituisce la label e mai la ripete (label «Email» → `placeholder="es. nome@esempio.it"`, non «Email»). Criterio: c'è un formato da imparare o un contenuto da orientare.
 
@@ -45,7 +45,7 @@
   - Il colore di `::placeholder` rispetta il contrasto 4.5:1 (`design-md.md`, `scripts/contrast.py`).
   ```blade
   <label for="hp-phone">@lang('front::account.phone')</label>
-  <input id="hp-phone" name="phone" type="tel" autocomplete="tel" tabindex="3"
+  <input id="hp-phone" name="phone" type="tel" autocomplete="tel"
          placeholder="{{ __('front::general.example', ['value' => __('front::account.phone_example')]) }}"> {{-- «es. +39 333 123 4567»: il valore passa la regola di phone --}}
   ```
 
@@ -200,7 +200,7 @@ Chi ha attivato "riduci movimento" nel sistema (vertigini, disturbi vestibolari,
 - Niente `type="number"` per CAP, telefoni, codici (perde gli zeri iniziali e mostra le frecce).
 - Niente `<img>` senza `alt`, né `alt` con il nome del file (`alt="IMG_1234.jpg"`).
 - Niente link esterno senza `rel="noopener noreferrer"`.
-- Niente campo di un form senza `<label>` e senza `tabindex`.
+- Niente campo di un form senza `<label>`; niente `tabindex` positivo (né calcolato con un contatore), da nessuna parte.
 - Niente `div`/`span` al posto di un tag con significato, né più di un `<h1>` per pagina.
 - Niente `<table>` senza `<th scope>` nelle intestazioni e senza nome (`aria-labelledby` verso il titolo visibile, o `<caption class="visually-hidden">`); niente tabelle per impaginare nel front.
 - Niente modale o offcanvas (anche scritto a mano) che non si chiude con Esc, lascia il focus sotto o non lo riporta al bottone che l'ha aperto.
@@ -208,4 +208,4 @@ Chi ha attivato "riduci movimento" nel sistema (vertigini, disturbi vestibolari,
 - Niente scroll orizzontale della pagina a 320px (tabelle e mappe scorrono nel loro contenitore).
 - Niente animazioni, parallax o autoplay senza `prefers-reduced-motion`; niente slider automatico senza bottone di pausa.
 
-Verifica: `scripts/check-views.sh` (`<img>` senza `alt`, link esterni senza `noopener noreferrer`, layout senza `<main>`, `<table>` senza nome o con `<th>` senza `scope`: FAIL; input testuali che dal nome sembrano email/telefono/URL/data, campi di form senza `tabindex`, `<a href="#">`/`javascript:`, più di un `<h1>`, `alt` vuoto su `<img>` o `<x-picture-webp>` (anche `<x-picture-webp>` senza `alt`, che vale `alt=""`): WARN, l'agente controlla che l'immagine sia davvero decorativa); `scripts/check-assets.sh` (animazioni senza `prefers-reduced-motion`, Beers senza le modifiche a11y: WARN). Tastiera su modali, offcanvas e slider: l'agente li prova con il solo Tab, Invio ed Esc. Target e reflow: l'agente apre le pagine a 320px (DevTools, modalità responsive) e controlla che non ci sia scroll orizzontale e che i controlli si tocchino senza sbagliare.
+Verifica: `scripts/check-views.sh` (`<img>` senza `alt`, link esterni senza `noopener noreferrer`, layout senza `<main>`, `<table>` senza nome o con `<th>` senza `scope`, `tabindex` positivo: FAIL; `tabindex` calcolato con `{{ }}`, input testuali che dal nome sembrano email/telefono/URL/data, `<a href="#">`/`javascript:`, più di un `<h1>`, `alt` vuoto su `<img>` o `<x-picture-webp>` (anche `<x-picture-webp>` senza `alt`, che vale `alt=""`): WARN, l'agente controlla che l'immagine sia davvero decorativa); `scripts/check-assets.sh` (animazioni senza `prefers-reduced-motion`, Beers senza le modifiche a11y: WARN). Tastiera su modali, offcanvas e slider: l'agente li prova con il solo Tab, Invio ed Esc. Target e reflow: l'agente apre le pagine a 320px (DevTools, modalità responsive) e controlla che non ci sia scroll orizzontale e che i controlli si tocchino senza sbagliare.

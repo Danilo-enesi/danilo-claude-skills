@@ -1,6 +1,6 @@
 ---
 name: front-layout
-description: Il layout principale del front Master Laravel Enesi (`Views/layouts/main.blade.php`): html lang, classi lang-/route- sul body, include di partials/base/head e partials/base/scripts con i loro stack styles/scripts, contenitore main. Attivala quando crei, rifattorizzi o controlli il layout del front: «layout del front», «main.blade.php», «@stack styles/scripts», «classi del body», «layout alternativo».
+description: Il layout principale del front Master Laravel Enesi (`Views/layouts/main.blade.php`): html lang, classi lang-/route- sul body, include di partials/base/head e partials/base/scripts con i loro stack styles/scripts, contenitore main. Attivala quando crei, rifattorizzi o controlli il layout del front: «layout del front», «main.blade.php», «@stack styles/scripts», «classi del body», «layout alternativo», «bottone torna su», «WhatsApp flottante», «barra sticky».
 ---
 
 # Layout principale
@@ -20,6 +20,7 @@ Percorsi relativi alla radice del plugin (`../../` da questa skill).
    - `<main class="main" id="main">@yield('content')</main>`
    - `@include('partials.base.scripts')` + `@stack('scripts')` prima di `</body>`
 3. Header, footer, modali: `@include('partials.…')`.
+   - Bottoni flottanti e barre sticky: al massimo 2 su mobile; le barre sticky hanno `data-sticky-bar` e su mobile nascondono il torna su (`rules/layout-main.md`, sezione Elementi flottanti).
 4. Un layout alternativo (vuoto, landing) va in `layouts/` e rispetta gli stessi pezzi.
 5. Verifica: `bash scripts/check-layout.sh <root>`.
 

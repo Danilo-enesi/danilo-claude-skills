@@ -46,7 +46,7 @@ I percorsi `rules/`, `scripts/`, `templates/` sono relativi alla radice del plug
 ## 3. Le regole che valgono sempre
 
 - Niente CSS/JS inline nelle Blade (`rules/no-inline.md`).
-- HTML semantico e accessibile: tag con significato, un `<h1>`, input del tipo giusto con `tabindex` nei form, `alt` su ogni immagine, `rel="noopener noreferrer"` sui link esterni (`rules/html-markup.md`, skill `front-html`).
+- HTML semantico e accessibile: tag con significato, un `<h1>`, input del tipo giusto, ordine del Tab dal DOM (mai `tabindex` positivo), `alt` su ogni immagine, `rel="noopener noreferrer"` sui link esterni (`rules/html-markup.md`, skill `front-html`).
 - Ciò che si usa due volte è un componente in `components/`, mai due copie (`rules/components-reuse.md`).
 - `DESIGN.md` nella root è obbligatorio: si usa per colori, font, spaziature e componenti, e ogni modifica al design si riporta lì nella stessa modifica (`rules/design-md.md`).
 - Direttive Blade, non PHP crudo (`rules/blade-directives.md`).

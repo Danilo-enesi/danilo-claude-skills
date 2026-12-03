@@ -36,6 +36,22 @@ Primo elemento del `<body>`: `<a href="#main" class="visually-hidden-focusable s
 - Testo dalla traduzione `front::general.skip_to_content` («Vai al contenuto»): aggiungila nelle lingue del sito (gestione traduzioni nel DB, `translations.md`).
 - Un layout alternativo (landing, vuoto) ha lo stesso skip link se ha un header o un menu prima del contenuto.
 
+## Elementi flottanti
+
+Bottoni flottanti (torna su, contatto WhatsApp/chat) e barre sticky (CTA, riepilogo di ricerca) si contendono gli angoli dello schermo; su mobile (`< 768px`) li si limita.
+
+- Su mobile, **al massimo 2 elementi flottanti** visibili insieme, uno per angolo; ogni barra sticky conta come uno.
+- Priorità: barra sticky della pagina > contatto > torna su. Se la pagina ha una barra sticky, su mobile il **torna su si nasconde** (è il più sacrificabile: su mobile si risale con un gesto).
+- Il gancio è generico, non legato alle classi del progetto: ogni barra sticky ha l'attributo `data-sticky-bar`, e in `responsive.css` (`css-split.md`):
+  ```css
+  @media (max-width: 767.98px) {
+    body:has([data-sticky-bar]) .scroll-top { display: none; }
+  }
+  ```
+- I flottanti non coprono né la barra né il contenuto: stanno sopra la barra (`bottom: calc(var(--sticky-bar-h) + 1rem)`); una barra in basso usa `padding-bottom: env(safe-area-inset-bottom)` e il body ha un `padding-bottom` alto quanto la barra, così l'ultimo contenuto resta visibile.
+- Accessibilità: `<button>` o `<a>` con `aria-label` tradotto, target di almeno 44×44px, focus visibile; il torna su compare solo dopo lo scroll e rispetta `prefers-reduced-motion` (`html-markup.md`).
+- L'agente lo verifica a 375px su una pagina con barra sticky e su una senza.
+
 ## Sì
 - `@stack('styles')` **dopo** l'include di head, `@stack('scripts')` **dopo** l'include di scripts: la pagina parte da ciò che la base ha già caricato.
 - Le classi `lang-` e `route-` del body sono il gancio di CSS e JS per lingua o per pagina.

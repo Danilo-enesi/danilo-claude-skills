@@ -47,7 +47,7 @@ plugins/master-front/
 | `front-design` | CSS e HTML da `DESIGN.md`: token in variabili CSS (`scripts/design-tokens.py`), componenti come classi, DESIGN.md sempre aggiornato |
 | `front-cdn` | prima di installare una libreria: `scripts/cdn.sh <nome>` dà URL, versioni e blocco preventivo EPP su cdn.ene.si (lista in `data/cdn-plugins.md`, mai letta intera) |
 | `front-error-pages` | `pages/errors.blade.php` (tutti i codici, solo `$exception`) e `pages/maintenance.blade.php` (senza dati, solo traduzioni): obbligatorie |
-| `front-html` | semantica e accessibilità del markup: tag semantici, un h1, form (tipi, label, tabindex), alt, rel noopener noreferrer |
+| `front-html` | semantica e accessibilità del markup: tag semantici, un h1, form (tipi, label, niente tabindex positivi), alt, rel noopener noreferrer |
 | `front-mail` | email: design comune in `BaseModulePreset::mail.base`, contenuto nei moduli dell'admin; il front le spedisce |
 
 ## Controlli
