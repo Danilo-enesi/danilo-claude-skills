@@ -79,6 +79,24 @@ if [ -d "$VM" ]; then
           warn view-models "$(rel "$file"): manca la sua vista pages/$view.blade.php (un ViewModel per vista, stesso percorso)"
         fi
         ;;
+      *)
+        # The brake (rules/view-models.md, «Quando una classe a parte»): an Item or a part has its own file only when it
+        # is reused (a controller/endpoint, a Blade or class component, or 2+ ViewModels) or has real logic.
+        # shortcut: «real logic» is guessed (3+ properties and a from…() that does more than copy); the agent judges the rest
+        class=$(basename "$file" .php)
+        users=$(grep -rlw --include='*.php' -- "$class" "$ROOT/private/front/Main" | grep -v "^$file$")
+        vms=$(grep -c 'ViewModel\.php$' <<< "$users")
+        outside=$(grep -vE '/ViewModels/' <<< "$users" | grep -c .)
+        if [ "$outside" -eq 0 ] && [ "$vms" -lt 2 ]; then
+          props=$(grep -oE 'public readonly' <<< "$code" | wc -l)
+          copy=$(perl -0777 -ne 'while (/static function from\w*\([^)]*\)[^{]*\{(.*?)\n    \}/gs) { my $b = $1; $b =~ s/new (self|static)\(//g; print "1\n" unless $b =~ /[\w>]\s*\(|\?/ }' <<< "$code" | head -1)
+          if [ "$props" -le 2 ]; then
+            warn view-models "$(rel "$file"): classe di supporto usata da un solo ViewModel (o da nessuno), con $props proprietà: una mappa o una variabile del ViewModel basta"
+          elif [ "$copy" = 1 ]; then
+            warn view-models "$(rel "$file"): classe di supporto usata da un solo ViewModel (o da nessuno), il suo from…() copia soltanto: i dati pronti restano una variabile del ViewModel"
+          fi
+        fi
+        ;;
     esac
   done < <(find "$VM" -name '*.php')
 fi

@@ -99,11 +99,12 @@ final class ShowViewModel implements Arrayable
 | La vista… | Il ViewModel restituisce |
 |---|---|
 | legge solo campi del model (`$category->name`) | la collezione di model |
-| vuole ogni elemento preparato (prezzo con valuta, traduzione con fallback, etichetta) | una lista di **Item** |
-| riceve una mappa semplice (breadcrumb, opzioni di una select, etichetta → valore) | `array<string, string>` |
+| vuole ogni elemento preparato (prezzo con valuta, traduzione con fallback, etichetta) | una lista di **Item**, se rispetta il freno (sezione «Quando una classe a parte»); altrimenti una mappa |
+| riceve una mappa semplice (breadcrumb, opzioni di una select, etichetta → valore, anche già formattato) | `array<string, string>` |
+| legge il model più uno o due dati calcolati (url, attivo) | la collezione di model + una mappa `id → valore` e l'id corrente |
 | riceve una lista di testi | `list<string>` |
 
-Appena un elemento ha campi con un nome (`['name' => ..., 'price' => ...]`) è un **Item**, non un array:
+Un elemento con campi con un nome (`['name' => ..., 'price' => ...]`) non resta un array con forma: è un **Item** se rispetta il freno, altrimenti diventa una mappa o la collezione di model:
 
 ```php
 final class AccessoryItem
@@ -140,6 +141,23 @@ Un blocco con identità propria (il form di richiesta della scheda, un riepilogo
 ```
 
 Se due pagine mostrano lo stesso blocco, usano la stessa parte.
+
+## Quando una classe a parte (il freno)
+
+Un Item o una parte ha **il suo file solo se** vale almeno una di queste:
+
+1. **si riusa**: la disegna un componente, la usano 2+ ViewModel, o un endpoint (AJAX, mail);
+2. **ha logica vera**: formattazione, fallback o calcolo su **3 o più campi**.
+
+Altrimenti resta nel ViewModel:
+
+| Caso | Come resta |
+|---|---|
+| etichetta → valore (tariffe, specifiche) | mappa `array<string, string>`, calcolata in un metodo del ViewModel |
+| dati già pronti che si passano soltanto (dalla sessione, da un altro servizio) | variabile del ViewModel, o proprietà della parte che già li mostra |
+| model + uno o due dati calcolati (url, voce corrente) | la collezione di model + una mappa `id → valore` e l'id corrente |
+
+Prima di chiudere conta le classi della cartella dell'entità: ognuna che non è un `*ViewModel` deve passare il freno. Due ViewModel con quattro o cinque classi di supporto ben motivate sono normali; nove sono un segnale.
 
 ## Il controller
 
@@ -182,8 +200,9 @@ Un test per ViewModel in `private/tests/Feature/ViewModels/<Entità>/<Vista>View
 - Niente `Meta::` nel ViewModel: il meta lo imposta il controller (FAIL).
 - Niente scritture (`save`, `update`, `delete`, `create`...) nel ViewModel: prepara dati, non li cambia (FAIL).
 - Niente HTML costruito nel ViewModel: il markup è della Blade.
-- Niente array con forma (`[['name' => ..., 'price' => ...], ...]`) per le liste: sono Item.
+- Niente array con forma (`[['name' => ..., 'price' => ...], ...]`) per le liste: Item, mappa o collezione di model.
+- Niente classi a parte che non passano il freno: un Item da due campi usato una volta è una mappa; un `fromSession($a)` che fa solo `new self($a['x'], $a['y'])` copia dati, non li prepara (WARN).
 - Niente ViewModel generico per più viste diverse, né uno per action quando la vista è la stessa.
 - Niente oggetto ViewModel passato alla vista come variabile (`['vm' => $vm]`): si passa il ViewModel stesso, `view('...', $vm)`.
 
-Verifica: `scripts/check-view-models.sh` (controller: array di `return view('pages...')` con più di 5 chiavi o con closure/`->map()`/`array_filter()`, stessa vista resa con un array da più action, almeno uno con 2+ chiavi (i rami della stessa action non contano): WARN; ViewModel con `request()`/`session()`/`auth()`/`old()`/`Meta::`/scritture: FAIL; `*ViewModel` senza `Arrayable` o senza la sua vista in `pages/`: WARN). Il resto (Item invece di array con forma, fallback nell'Item, test) lo controlla l'agente.
+Verifica: `scripts/check-view-models.sh` (controller: array di `return view('pages...')` con più di 5 chiavi o con closure/`->map()`/`array_filter()`, stessa vista resa con un array da più action, almeno uno con 2+ chiavi (i rami della stessa action non contano): WARN; ViewModel con `request()`/`session()`/`auth()`/`old()`/`Meta::`/scritture: FAIL; `*ViewModel` senza `Arrayable` o senza la sua vista in `pages/`: WARN; classe di supporto usata in un solo file, senza componente né endpoint, con 2 proprietà o meno o con un `from...()` che copia soltanto: WARN). Il resto (Item invece di array con forma, fallback nell'Item, test) lo controlla l'agente.
