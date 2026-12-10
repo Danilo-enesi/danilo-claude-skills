@@ -42,6 +42,11 @@
       "name": "master-front",
       "source": "./plugins/master-front",
       "description": "Front scaffolding and manual for Master Laravel Enesi (theme Main): Views and assets structure, layout/head/scripts, Blade rules, cookie consent, meta, shared data. Atomic skills, satellite rules, templates and bash checks."
+    },
+    {
+      "name": "my-orca",
+      "source": "./plugins/my-orca",
+      "description": "Plan a piece of work with Opus, write tasks/plan.md and tasks/todo.md with a model and effort per task and orchestrator instructions for Orca, stop for approval, then run it with Orca's orchestration skill. Command /my-orca:plan."
     }
   ]
 }

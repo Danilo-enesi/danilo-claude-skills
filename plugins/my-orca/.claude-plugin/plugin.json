@@ -1,0 +1,9 @@
+{
+  "name": "my-orca",
+  "version": "0.1.0",
+  "description": "Plan a piece of work with Opus, write tasks/plan.md and tasks/todo.md with a model and effort per task and instructions for the Orca orchestrator, stop for approval, then run the plan with Orca's orchestration skill. Short skills, rules, templates and validation scripts.",
+  "author": {
+    "name": "Danilo Casale",
+    "email": "casale@enesi.it"
+  }
+}
