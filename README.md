@@ -61,6 +61,17 @@ Plugin separato `plugins/session-title/`: nome della sessione con il prefisso de
 /plugin install session-title --marketplace Danilo-enesi/danilo-claude-skills
 ```
 
+## Plugin `my-orca`
+
+Plugin separato `plugins/my-orca/`: comando `/my-orca:plan` che progetta un lavoro con Opus (high), scrive
+`tasks/plan.md` e `tasks/todo.md` con modello e sforzo per task e le istruzioni per l'orchestrator di Orca, si ferma
+ad aspettare l'approvazione e poi lo esegue con la skill `orchestration`. Skill corte, regole, template e script di
+controllo. Dettagli in `plugins/my-orca/README.md`.
+
+```
+/plugin install my-orca --marketplace Danilo-enesi/danilo-claude-skills
+```
+
 ## Plugin `master-front`
 
 Plugin separato `plugins/master-front/`: scaffolding e manuale del front Master Laravel Enesi (tema Main).
@@ -84,6 +95,8 @@ Comando `/master-front:scaffold`, skill atomiche in italiano (entry point `front
 | `master-code-review` | Revisione di qualità del codice PHP/Laravel del Master: esegue script deterministici (`scripts/`) per le convenzioni strutturali/comportamentali, poi valuta best practice Laravel e DRY/SOLID. Sola lettura, solo segnala. |
 | `commit-to-main` | Come creare commit Git: sempre diretti sul branch corrente (niente branch/PR), sempre a file intero (mai frammentati), messaggio in italiano e conciso, raggruppati per funzionalità. Al termine restituisce una tabella file→motivo. |
 | `keep-it-simple` | Criterio per i commenti nel codice: solo dove servono davvero, brevi (1-2 righe), mai una cronologia di modifiche — solo stato attuale o il perché di una decisione. |
+| `merge-main` | Mergia su `main` (nel checkout principale) il branch di un worktree e allinea il checkout in base a cosa è cambiato: `composer install`, `migrate`, `ln:upd`, `optimize`. Mai test, mai push, mai `*:clear`; blocca il merge se il branch porta la cartella `tasks/`; si ferma al primo errore e chiude con una tabella degli esiti. |
+| `worktrees` | Lavorare su un progetto Laravel da un git worktree (anche Orca) che condivide DB di sviluppo e vendor con il checkout principale: vendor con un link per pacchetto, `.env` copiato, PHP giusto, mai migrate sul DB condiviso, e `test-migration.php` per provare una migration (`up()` poi sempre `down()`, DB verificato identico). |
 
 ## Comandi disponibili
 
