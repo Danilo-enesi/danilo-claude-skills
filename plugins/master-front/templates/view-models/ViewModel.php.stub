@@ -8,19 +8,21 @@ use Illuminate\Support\Collection;
 /**
  * Data of the pages/entity/* views of EntityController (master-front rules/view-models.md).
  * Copy to private/front/Main/ViewModels/<Entity>ViewModel.php, rename the class, keep only the methods of the views
- * that need one. One public method per view, named after the action, returning the Blade variables. The controller
+ * that need one. One public method per view, named after the action, returning one object (`(object) [...]`, typed
+ * `@return object{...}`) that the view reads as $page->x. The controller
  * finds the record (404, redirect), reads the request and the session, sets Meta, then:
- *     return view('pages.entity.show', $vm->show($record, $request->user()));
+ *     $page = $vm->show($record, $request->user());   // Meta::set('title', $page->title) ...
+ *     return view('pages.entity.show', ['page' => $page]);
  * No request(), session(), auth(), old(), Meta:: and no writes in here.
  */
 final class EntityViewModel
 {
     /**
-     * @return array{records: Collection<int, Model>, categories: Collection<int, Category>}
+     * @return object{records: Collection<int, Model>, categories: Collection<int, Category>}
      */
-    public function index(): array
+    public function index(): object
     {
-        return [
+        return (object) [
             'records'    => Model::query()->with('translation')->orderBy('position')->get(),
             'categories' => $this->categories(),
         ];
@@ -29,11 +31,11 @@ final class EntityViewModel
     /**
      * Same method for create and edit (pages/entity/form): $record null = create.
      *
-     * @return array{record: ?Model, title: string, categories: Collection<int, Category>, items: list<EntityItem>, statusOptions: array<string, string>}
+     * @return object{record: ?Model, title: string, categories: Collection<int, Category>, items: list<EntityItem>, statusOptions: array<string, string>, summary: object{label: string, count: int}}
      */
-    public function form(?Model $record = null, ?User $user = null): array
+    public function form(?Model $record = null, ?User $user = null): object
     {
-        return [
+        return (object) [
             'record'        => $record,
             'title'         => (string) $record?->translation?->title,       // also read by the controller for Meta
             'categories'    => $this->categories(),
@@ -42,6 +44,7 @@ final class EntityViewModel
                 'draft'     => __('front::entity.status_draft'),
                 'published' => __('front::entity.status_published'),
             ],
+            'summary'       => (object) ['label' => __('front::entity.summary'), 'count' => 0],   // small group, one view: inline object
         ];
     }
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The data of the page views of a controller lives in its ViewModel, one method per view (rules/view-models.md):
+# The data of the page views of a controller lives in its ViewModel, one method per view returning one object read as
+# $page->x (rules/view-models.md):
 # controllers don't build big or logic-filled arrays for pages/ views, ViewModels don't touch the request, the session,
 # Meta or the database writes.
 # Usage: check-view-models.sh [project-root]
@@ -52,6 +53,13 @@ if [ -d "$C" ]; then
   done < <(awk -F'\t' '{ if (!(($1, $2) in m)) { m[$1, $2] = 1; n[$1]++ } if ($3 > k[$1]) k[$1] = $3 }
                        END { for (v in n) if (n[v] > 1 && k[v] >= 2) print v }' "$seen")
   rm -f "$seen"
+
+  # A ViewModel method passed straight to the view (old shape): the view gets one object, view('pages…', ['page' => $page])
+  while IFS=$'\t' read -r file line; do
+    [ -n "$line" ] && warn view-models "$(rel "$file"):$line view('pages…') riceve direttamente il risultato di un ViewModel: un solo oggetto, view('pages…', ['page' => \$page]) e la Blade legge \$page->x"
+  done < <(find "$C" -name '*.php' | while IFS= read -r file; do
+    perl -ne 'print "$ARGV\t$.\n" if /\bview\(\s*[\x27"]pages\.[^\x27"]+[\x27"]\s*,\s*\$\w*(?:vm|ViewModel)\w*->\w+\(/i' "$file"
+  done)
 fi
 
 # ViewModels, Items and Shared blocks
@@ -78,10 +86,13 @@ if [ -d "$VM" ]; then
         else
           warn view-models "$(rel "$file"): manca il suo controller Controllers/${entity}Controller.php (un ViewModel per controller, stesso nome)"
         fi
-        # every public method returning an array documents its keys: @return array{...}
+        # every public method returns one object that documents its properties: @return object{...} (the view reads $page->x)
         while IFS= read -r m; do
-          [ -n "$m" ] && warn view-models "$(rel "$file"): $m(): array senza @return array{...} nel docblock (le chiavi sono le variabili della vista)"
-        done < <(perl -0777 -ne 'while (/(\/\*\*(?:(?!\*\/).)*\*\/\s*)?public\s+function\s+(\w+)\s*\([^)]*\)\s*:\s*array\b/gs) { my ($doc, $m) = ($1 // "", $2); print "$m\n" unless $doc =~ /\@return\s+array\{/ }' "$file")
+          [ -n "$m" ] && warn view-models "$(rel "$file"): $m(): object senza @return object{...} nel docblock (le proprietà sono ciò che la vista legge da \$page)"
+        done < <(perl -0777 -ne 'while (/(\/\*\*(?:(?!\*\/).)*\*\/\s*)?public\s+function\s+(\w+)\s*\([^)]*\)\s*:\s*object\b/gs) { my ($doc, $m) = ($1 // "", $2); print "$m\n" unless $doc =~ /\@return\s+object\{/ }' "$file")
+        while IFS= read -r m; do
+          [ -n "$m" ] && warn view-models "$(rel "$file"): $m(): restituisce array; il metodo di una vista restituisce un object (@return object{...}), la Blade legge \$page->x"
+        done < <(perl -0777 -ne 'while (/public\s+function\s+(\w+)\s*\([^)]*\)\s*:\s*array\b/g) { print "$1\n" }' "$file")
         ;;
       *)
         # The brake (rules/view-models.md, «Quando una classe a parte»): an Item or a Shared block has its own file only when it

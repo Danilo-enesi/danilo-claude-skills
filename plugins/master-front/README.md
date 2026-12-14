@@ -42,7 +42,7 @@ plugins/master-front/
 | `front-alternates` | siti multilingua: alternate hreflang + x-default con il trait `SetsAlternates` (salta i siti monolingua, scarta le URL vuote), `urlLang()` nel model, override di `Meta` se il core non li supporta |
 | `front-meta` | title, description, canonical e og:tags in ogni action che rende una vista; pagina 1 = lista base; bug del canonical come `<meta>` |
 | `front-shared-data` | dati condivisi fra più viste |
-| `front-view-models` | i dati delle viste in una classe per controller: `ViewModels/<Entità>ViewModel` con un metodo per vista che restituisce l'array (`@return array{...}`), liste come model, Item o mappe, blocchi riusabili in `ViewModels/Shared/`, il controller tiene 404, sessione e Meta |
+| `front-view-models` | i dati delle viste in una classe per controller: `ViewModels/<Entità>ViewModel` con un metodo per vista che restituisce un oggetto (`@return object{...}`, in vista `$page->x`), liste come model, Item, oggetti in linea o mappe, blocchi riusabili in `ViewModels/Shared/`, il controller tiene 404, sessione e Meta |
 | `front-routes` | controller per entità (resource), PagesController, rotte per lingua tradotte, redirect della root |
 | `front-design` | CSS e HTML da `DESIGN.md`: token in variabili CSS (`scripts/design-tokens.py`), componenti come classi, DESIGN.md sempre aggiornato |
 | `front-cdn` | prima di installare una libreria: `scripts/cdn.sh <nome>` dà URL, versioni e blocco preventivo EPP su cdn.ene.si (lista in `data/cdn-plugins.md`, mai letta intera) |

@@ -39,7 +39,7 @@ Respondo corto: la respuesta, la regla (`rules/<id>.md`, sección) y un ejemplo 
   - SEO: `front-meta`, `front-alternates`, `site-checklist`;
   - idiomas: `front-lang-css`;
   - diseño: `front-design` contra `DESIGN.md`;
-  - controllers y datos de las vistas: `front-view-models` (ViewModel por controller con un método por vista, listas como modelos/Items/mapas, bloques en `Shared/`);
+  - controllers y datos de las vistas: `front-view-models` (ViewModel por controller con un método por vista que devuelve un objeto `$page`, listas como modelos/Items/objetos en línea/mapas, bloques en `Shared/`);
   - componentes duplicados, librerías y CDN (`front-cdn`), cookies (`front-cookie-consent`), emails (`front-mail`).
 - **Comparación**: contra un análisis anterior que tenga en memoria (qué se arregló, qué sigue, qué es nuevo) o entre dos proyectos.
 - **Medición**: si el sitio local responde, mido en el navegador de Orca (Lighthouse/DevTools); si no responde, lo digo y no invento números.
