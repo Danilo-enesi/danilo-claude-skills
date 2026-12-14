@@ -2,7 +2,8 @@
 
 Plugin che **pianifica** un lavoro, scrive il piano in `tasks/plan.md` e `tasks/todo.md` con un modello e uno sforzo per
 ogni task e le istruzioni per l'orchestrator di Orca, **si ferma ad aspettare l'approvazione** e poi lo esegue con la
-skill `orchestration` di Orca.
+skill `orchestration` di Orca. Alla fine scrive nel terminale un riassunto per te: cosa ha fatto, ogni task con modello ed
+esito, i file toccati, cosa non è verificato e cosa resta da fare a te.
 
 ```
 /plugin install my-orca --marketplace Danilo-enesi/danilo-claude-skills

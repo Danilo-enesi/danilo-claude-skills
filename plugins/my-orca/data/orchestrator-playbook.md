@@ -16,7 +16,7 @@ Detailed reference for the skill `plan-run`. Read it when you run an approved pl
 6. **A task that passes**: tick it in `tasks/todo.md`.
 7. **Checkpoints**: stop at each one, run its checks, tell the user briefly, continue.
 8. **Tests last**: one worker after the implementation workers, allowed to fix the root cause of a failing test in the others' code and to say so.
-9. **End**: `Status: done`, report per task (model, outcome, evidence, not verified).
+9. **End**: `Status: done`, then the final summary in the terminal (`rules/orchestrator-instructions.md`, Review and report). A run that stops early gets it too, with where and why.
 
 ## A worker's spec (the shape)
 

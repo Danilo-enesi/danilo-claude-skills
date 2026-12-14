@@ -114,7 +114,7 @@ Tasks 1 and 2 run in parallel (disjoint files); Task 3 after 2; Task 4 last, alo
 Read `CLAUDE.md` first. Each worker edits only the files of its task, never commits and never runs migrations. Start every worker with the model of the table and write its effort at the top of its spec. Tests (Task 4) may fix the root cause of a failure in the others' code and must say so.
 
 ### Review and report
-After each `worker_done` read the diff against the contract and the acceptance criteria. A problem goes back to the same worker. Tick the task in `tasks/todo.md` when it passes. Final report per task: model, outcome, evidence, what was not verified.
+After each `worker_done` read the diff against the contract and the acceptance criteria. A problem goes back to the same worker. Tick the task in `tasks/todo.md` when it passes. At the end, a summary in the terminal for the user: what was done in plain words, one line per task (model, outcome, evidence), files changed, what was not verified and what is left to the user.
 
 ## Risks and open questions
 

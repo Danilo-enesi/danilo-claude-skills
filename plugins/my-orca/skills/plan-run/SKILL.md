@@ -17,7 +17,7 @@ Paths are relative to the plugin root (`../../` from this skill).
 4. Load the Orca `orchestration` skill (Skill tool) and pass it `tasks/plan.md`. Start each worker with the model of the plan's table, passed explicitly; the effort goes where the CLI accepts it, otherwise in the worker's spec (`data/orchestrator-playbook.md`).
 5. Follow the plan's **Orchestrator instructions**: order, parallel groups, shared contract, worker rules, review and report.
 6. After each `worker_done`: read the diff, check it against the contract, tick the task in `tasks/todo.md`. A problem goes back to that same worker.
-7. When all tasks and checkpoints are ticked: `bash scripts/status.sh "done"` and report per task: model, outcome, evidence, what was not verified.
+7. When all tasks and checkpoints are ticked: `bash scripts/status.sh "done"` and write the final summary in the terminal (`rules/orchestrator-instructions.md`, Review and report): what was done in plain words, one line per task (model, outcome, evidence), files changed, what was not verified and what is left to the user. If the run stops before the end, write it anyway, saying where it stopped and why.
 
 ## Limits
 

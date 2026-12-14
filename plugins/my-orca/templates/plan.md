@@ -69,7 +69,7 @@ Request: <the user's request, one or two lines>
 <Project rules for every spec, what never to run, model and effort per worker, files per worker.>
 
 ### Review and report
-<How each worker's output is reviewed, how problems go back, what the final report contains.>
+<How each worker's output is reviewed, how problems go back, the final summary in the terminal for the user.>
 
 ## Risks and open questions
 

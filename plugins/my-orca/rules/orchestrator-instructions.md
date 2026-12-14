@@ -18,4 +18,8 @@
 - After every `worker_done`: read the diff against the contract and the acceptance criteria, not just the summary.
 - A problem goes back **to that same worker**, not fixed by the orchestrator or by another worker.
 - Tick the task in `tasks/todo.md` when it passes.
-- Final report to the user, per task: model, outcome, evidence, what was not verified.
+- **At the end, a summary in the terminal for the user**: the orchestrator's last message, not a file, in the language the user writes in. Also when the run stops before the end, saying where and why.
+  1. What was done, in 2 to 4 plain sentences: the result, not the process.
+  2. One line per task: task, model, outcome (done, redone, failed), evidence (command and result).
+  3. Files changed.
+  4. What was not verified, and what is left to the user (commit, migrate, try it in the browser...), or "nothing".
