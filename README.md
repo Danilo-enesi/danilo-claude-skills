@@ -72,6 +72,14 @@ controllo. Dettagli in `plugins/my-orca/README.md`.
 /plugin install my-orca --marketplace Danilo-enesi/danilo-claude-skills
 ```
 
+## Plugin `skill-author`
+
+Plugin separato `plugins/skill-author/`: una skill per creare o revisionare una skill per agenti (una skill = un compito = un risultato), con una sola checklist, regole in `rules/`, template e `scripts/check-skill.sh`. Dettagli in `plugins/skill-author/README.md`.
+
+```
+/plugin install skill-author --marketplace Danilo-enesi/danilo-claude-skills
+```
+
 ## Plugin `master-front`
 
 Plugin separato `plugins/master-front/`: scaffolding e manuale del front Master Laravel Enesi (tema Main).

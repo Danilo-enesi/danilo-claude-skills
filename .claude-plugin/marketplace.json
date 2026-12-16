@@ -47,6 +47,11 @@
       "name": "my-orca",
       "source": "./plugins/my-orca",
       "description": "Plan a piece of work with Opus, write tasks/plan.md and tasks/todo.md with a model and effort per task and orchestrator instructions for Orca, stop for approval, then run it with Orca's orchestration skill. Command /my-orca:plan."
+    },
+    {
+      "name": "skill-author",
+      "source": "./plugins/skill-author",
+      "description": "Create or review an AI-agent skill (one skill = one task = one result) with a single checklist, rules, a template and a bash structure check."
     }
   ]
 }

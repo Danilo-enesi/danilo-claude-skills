@@ -1,0 +1,9 @@
+{
+  "name": "skill-author",
+  "version": "0.1.0",
+  "description": "Create or review an AI-agent skill: one skill = one task = one result. One checklist drives both modes; rules, template and a bash check are satellites.",
+  "author": {
+    "name": "Danilo Casale",
+    "email": "casale@enesi.it"
+  }
+}
